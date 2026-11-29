@@ -47,6 +47,10 @@ object PluginContract {
     const val KIND_MAIN = "main"
     const val KIND_ANSWER = "answer"
     const val KIND_CALL = "call"
+    /** Look a contact up in AM Call Assistant's own database and return its
+     *  fields to the task. The input is stored in [Config.callNumber]: it may
+     *  be a number or a name, and Tasker replaces variables in it on fire. */
+    const val KIND_QUERY = "query"
 
     /** Which field of the answering action a dropdown chose. All four use
      *  [DEFAULT] to mean "keep the value the user chose in the app". */
@@ -97,7 +101,8 @@ object PluginContract {
     ) {
         /** The voice choices offered by the edit screen, as a stable string. */
         fun blurb(): String = when (kind) {
-            KIND_MAIN -> "Toggle AM Call Assistant: ${if (revert) "revert" else if (mainOn) "on" else "off"}"
+            KIND_MAIN -> "AM Call Assistant Toggle: ${if (revert) "revert" else if (mainOn) "on" else "off"}"
+            KIND_QUERY -> "AM Call Assistant Query: ${callNumber.ifBlank { "number not set" }}"
             KIND_CALL -> "AM Calling Machine: ${callNumber.ifBlank { "number not set" }}, " +
                 when (callDuration) {
                     "message" -> "after greeting"
@@ -290,13 +295,6 @@ object PluginContract {
         }
     }
 
-    /** Delays shown in the edit screen. The sentinel reads "App's Setting":
-     *  it means use whatever the user chose in the app, not a fixed default.
-     *  The wire value stays "default" so saved configs keep working. */
-    val DELAY_OPTIONS: List<Pair<String, String>> =
-        listOf(DEFAULT to "App's Setting") +
-            AnsweringMachine.DELAYS.map { it.toString() to "$it seconds" }
-
     val DND_OPTIONS: List<Pair<String, String>> = listOf(
         DEFAULT to "App's Setting",
         Dnd.SHORT.wire to "After 2 rings (about 5 seconds)",
@@ -326,8 +324,11 @@ object PluginContract {
 
     /** Resolve the default sentinel against the value the user chose in the
      *  app at fire time, never a hard-coded copy of it. */
+    /** Any positive number of seconds is valid, exactly as in the app's
+     *  Answering Machine editor. The capped three digits there are the only
+     *  limit; a blank or unreadable value follows the app's setting. */
     fun resolveDelay(wire: String, current: Int): Int =
-        if (wire == DEFAULT) current else wire.toIntOrNull()?.takeIf { it in AnsweringMachine.DELAYS }
+        if (wire == DEFAULT) current else wire.toIntOrNull()?.takeIf { it > 0 && it <= 999 }
             ?: current
 
     /**

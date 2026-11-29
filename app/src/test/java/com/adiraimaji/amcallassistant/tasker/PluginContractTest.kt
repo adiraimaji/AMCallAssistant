@@ -38,7 +38,9 @@ class PluginContractTest {
         assertEquals(25, PluginContract.resolveDelay(PluginContract.DEFAULT, 25))
         assertEquals(10, PluginContract.resolveDelay("10", 25))
         // An out-of-range value falls back to what the app has.
-        assertEquals(25, PluginContract.resolveDelay("99", 25))
+        assertEquals(99, PluginContract.resolveDelay("99", 25))
+        assertEquals(25, PluginContract.resolveDelay("0", 25))
+        assertEquals(25, PluginContract.resolveDelay("abc", 25))
     }
 
     @Test fun aDefaultLongestFollowsTheAppsCurrentValue() {
@@ -174,7 +176,7 @@ class PluginContractTest {
 
     @Test fun blurbSaysWhatTheActionDoes() {
         assertEquals(
-            "Toggle AM Call Assistant: off",
+            "AM Call Assistant Toggle: off",
             PluginContract.Config(kind = PluginContract.KIND_MAIN, mainOn = false).blurb(),
         )
         assertTrue(
@@ -189,20 +191,19 @@ class PluginContractTest {
             PluginContract.Config(kind = PluginContract.KIND_ANSWER, longest = "300")
                 .blurb().contains("longest 5 minutes"),
         )
+        assertEquals(
+            "AM Call Assistant Query: %NUMBER",
+            PluginContract.Config(kind = PluginContract.KIND_QUERY, callNumber = "%NUMBER").blurb(),
+        )
     }
 
     @Test fun theDropdownOptionsAreWhatTheUserAskedFor() {
         assertEquals(
-            listOf("default", "5", "10", "15", "20", "25", "30"),
-            PluginContract.DELAY_OPTIONS.map { it.first },
-        )
-        assertEquals(
             listOf("default", "short", "same"),
             PluginContract.DND_OPTIONS.map { it.first },
         )
-        // The call duration is no longer a dropdown: it is typed in seconds.
-        // The sentinel still reads "App's Setting" in the remaining dropdowns.
-        assertEquals("App's Setting", PluginContract.DELAY_OPTIONS.first().second)
+        // Answer after and call duration are typed in seconds, as in the app.
+        // The sentinel still reads "App's Setting" in the remaining dropdown.
         assertEquals("App's Setting", PluginContract.DND_OPTIONS.first().second)
     }
 }

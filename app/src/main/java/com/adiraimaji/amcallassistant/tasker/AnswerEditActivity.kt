@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.adiraimaji.amcallassistant.answering.AnswerGreetings
 import com.adiraimaji.amcallassistant.answering.AnswerProfiles
@@ -49,7 +51,11 @@ import com.adiraimaji.amcallassistant.ui.VoicePickerDialog
 import com.adiraimaji.amcallassistant.ui.rememberPermissionRequest
 import com.adiraimaji.amcallassistant.ui.tap
 import com.adiraimaji.amcallassistant.ui.theme.AmCallAssistantTheme
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -57,6 +63,16 @@ import java.util.UUID
 /** Edit screen for the "AM Answering Machine" plugin action. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 class AnswerEditActivity : ComponentActivity() {
+    private var previewTrack: AudioTrack? = null
+    private var previewJob: Job? = null
+    var previewPlaying by mutableStateOf(false)
+        private set
+
+    override fun onDestroy() {
+        stopPreview()
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val existing = intent.getBundleExtra(PluginContract.EXTRA_BUNDLE)
@@ -236,6 +252,35 @@ class AnswerEditActivity : ComponentActivity() {
                             }
                         }
 
+                        SettingsGroup("Answer after") {
+                            row {
+                                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                                    Text("Answer after", style = MaterialTheme.typography.bodyLarge)
+                                    Text(
+                                        "How long it rings before AM Call Assistant answers. " +
+                                            "Leave empty to use App's Setting.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    CompactField(
+                                        value = if (delay.value == PluginContract.DEFAULT) "" else delay.value,
+                                        onValueChange = { typed ->
+                                            val digits = typed.filter(Char::isDigit).take(3)
+                                            delay.value = if (digits.isBlank()) {
+                                                PluginContract.DEFAULT
+                                            } else {
+                                                digits
+                                            }
+                                            custom()
+                                        },
+                                        label = "Seconds",
+                                        keyboardType = KeyboardType.Number,
+                                        modifier = Modifier.padding(top = 4.dp),
+                                    )
+                                }
+                            }
+                        }
+
                         SettingsGroup("With Do Not Disturb on") {
                             for ((value, label) in PluginContract.DND_OPTIONS) {
                                 row {
@@ -317,31 +362,43 @@ class AnswerEditActivity : ComponentActivity() {
                             recorded = recorded,
                             recordSeconds = recordSeconds,
                             onPlay = {
-                                when (greetingKind.value) {
-                                    PluginContract.GREETING_RECORD ->
-                                        AnswerGreetings.togglePreview(app, recordingId)
-                                    PluginContract.GREETING_FILE -> {
-                                        previewing.value = true
-                                        scope.launch {
-                                            val pcm = GreetingMaker.fromAudio(app, audioPath.value)
-                                            previewing.value = false
-                                            if (pcm != null) {
-                                                play(pcm)
-                                            } else {
-                                                problem.value = "That file could not be played. Try an MP3, M4A or WAV."
+                                if (previewPlaying) {
+                                    stopPreview()
+                                    AnswerGreetings.stopPreview()
+                                } else {
+                                    when (greetingKind.value) {
+                                        PluginContract.GREETING_RECORD -> {
+                                            AnswerGreetings.togglePreview(app, recordingId)
+                                            previewPlaying = AnswerGreetings.state.value.playing
+                                        }
+                                        PluginContract.GREETING_FILE -> {
+                                            previewing.value = true
+                                            scope.launch {
+                                                val pcm = GreetingMaker.fromAudio(app, audioPath.value)
+                                                previewing.value = false
+                                                if (pcm != null) {
+                                                    play(pcm, scope)
+                                                } else {
+                                                    problem.value = "That file could not be played. Try an MP3, M4A or WAV."
+                                                }
                                             }
                                         }
-                                    }
-                                    else -> {
-                                        previewing.value = true
-                                        scope.launch {
-                                            val pcm = GreetingMaker.make(app, text.value, voiceId.value)
-                                            previewing.value = false
-                                            if (pcm != null) play(pcm) else problem.value = "Nothing was spoken. Try different words."
+                                        else -> {
+                                            previewing.value = true
+                                            scope.launch {
+                                                val pcm = GreetingMaker.make(app, text.value, voiceId.value)
+                                                previewing.value = false
+                                                if (pcm != null) {
+                                                    play(pcm, scope)
+                                                } else {
+                                                    problem.value = "Nothing was spoken. Try different words."
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             },
+                            playing = previewPlaying,
                             voiceSummary = voices.value.firstOrNull { it.id == voiceId.value }?.label
                                 ?: voices.value.firstOrNull()?.label
                                 ?: "The phone's default voice",
@@ -385,9 +442,18 @@ class AnswerEditActivity : ComponentActivity() {
         }
     }
 
+    private fun stopPreview() {
+        previewJob?.cancel()
+        previewJob = null
+        previewTrack?.let { runCatching { it.stop(); it.release() } }
+        previewTrack = null
+        previewPlaying = false
+    }
+
     /** Speak a preview on the loudspeaker, as the app's greeting preview does. */
-    private suspend fun play(pcm: ByteArray) {
-        withContext(Dispatchers.IO) {
+    private fun play(pcm: ByteArray, scope: CoroutineScope) {
+        stopPreview()
+        previewJob = scope.launch(Dispatchers.IO) {
             val track = AudioTrack.Builder()
                 .setAudioAttributes(
                     AudioAttributes.Builder()
@@ -407,11 +473,18 @@ class AnswerEditActivity : ComponentActivity() {
                 )))
                 .setTransferMode(AudioTrack.MODE_STATIC)
                 .build()
+            if (!isActive) {
+                track.release()
+                return@launch
+            }
+            previewTrack = track
+            withContext(Dispatchers.Main) { previewPlaying = true }
             track.write(pcm, 0, pcm.size)
             track.play()
-            Thread.sleep((pcm.size / 2.0 / Greeting.RATE * 1000).toLong() + 200)
-            track.stop()
-            track.release()
+            delay((pcm.size / 2.0 / Greeting.RATE * 1000).toLong() + 200)
+            withContext(Dispatchers.Main) { previewPlaying = false }
+            previewTrack = null
+            runCatching { track.stop(); track.release() }
         }
     }
 }

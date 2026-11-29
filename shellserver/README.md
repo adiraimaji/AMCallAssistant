@@ -38,7 +38,7 @@ a phone runs: one jar runs on every Android from 12 (`d8 --min-api 31`). The
 framework's hidden parts are reached by reflection or through stubs compiled
 with it, and `:daemon-lint` checks each call against Android 12. It stays
 pinned because the jar's bytes depend on it (constants are compiled in), and
-F-Droid's rebuild must make the same bytes.
+a release rebuild must make the same bytes.
 
 ## Run
 

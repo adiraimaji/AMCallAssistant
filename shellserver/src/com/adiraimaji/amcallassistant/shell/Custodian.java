@@ -152,6 +152,7 @@ final class Custodian {
         leftovers.add(Greeting.FILE);
         leftovers.add(Greeting.TAKE);
         leftovers.add(Paths.MUTE_MARKER);
+        leftovers.add(Paths.CALL_VOLUME_MARKER);
         // The last call's report (Copy a report).
         leftovers.add(Paths.REPORT_FILE);
         // A record of the pairing timeout that could not be put back above:

@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.adiraimaji.amcallassistant.ui.theme.AmCallAssistantTheme
 
-/** Edit screen for the "Toggle AM Call Assistant" plugin action. */
+/** Edit screen for the "AM Call Assistant Toggle" plugin action. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 class MainEditActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

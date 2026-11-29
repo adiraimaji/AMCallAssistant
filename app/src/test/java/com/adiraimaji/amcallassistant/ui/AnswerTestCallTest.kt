@@ -454,7 +454,7 @@ class AnswerTestCallTest {
         AnsweringMachine.setRoute(context, AnsweringMachine.ROUTE_SCREENING)
         AnswerDiagnostics.record(context, "VoLTE", AnswerDiagnostics.Verdict.WORKS)
         // What the launcher sends the recorder, read first.
-        assertTrue(AnsweringMachine.wire(context).endsWith(",music"))
+        assertTrue(AnsweringMachine.wire(context).contains(",music,"))
         assertTrue(AnswerDiagnostics.results(context).isEmpty())
     }
 

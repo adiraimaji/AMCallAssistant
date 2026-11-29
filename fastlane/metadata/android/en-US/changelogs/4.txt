@@ -1,0 +1,6 @@
+Version 1.3.
+
+- Contact database: own copy with editable nickname, notes, email, birthday and relationship. Phone contacts unchanged.
+- Contact Database screen: update from phone and edit each contact in a recycler view. Your values survive updates.
+- New Query action sets %amca_ variables from a number or name. Toggle renamed.
+- Settings shows version 1.3 (4), a default-on switch to silence callers during machine calls, typed Answer after and a Play/Stop greeting button.

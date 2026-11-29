@@ -181,15 +181,18 @@ object AnsweringMachine {
     const val ROUTE_MUSIC = "music"
     const val ROUTE_SCREENING = "screening"
 
-    /** "on,seconds,route", as the recorder reads it (its AnswerSettings).
-     *  On only with a greeting to play: otherwise there is nothing to say. */
+    /** "on,seconds,route,silence", as the recorder reads it (its
+     *  AnswerSettings). On only with a greeting to play: otherwise there is
+     *  nothing to say. The last field is Settings' silent-caller choice. */
     fun wire(context: Context): String = wire(
         on = com.adiraimaji.amcallassistant.tasker.OneShot.wireOn(context),
         longest = longest(context),
         route = route(context),
+        silence = com.adiraimaji.amcallassistant.capture.CallSilence.enabled(context),
     )
 
-    internal fun wire(on: Boolean, longest: Int, route: String): String = "${if (on) 1 else 0},$longest,$route"
+    internal fun wire(on: Boolean, longest: Int, route: String, silence: Boolean = true): String =
+        "${if (on) 1 else 0},$longest,$route,${if (silence) 1 else 0}"
 
     /** What is known about a ringing call and the phone, for [decide]. */
     data class Ringing(

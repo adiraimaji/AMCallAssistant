@@ -16,7 +16,7 @@ are made TRANSPARENT with a squircle mask, because the README is read on a white
 page or a near-black one and an opaque square shows its own edge against both.
 
 Two outputs, one drawing: docs/icon.png at 112px for the README and the site,
-and the F-Droid listing's icon at the 512px fastlane asks for. Rendered from the
+and the the release listing listing's icon at the 512px fastlane asks for. Rendered from the
 same numbers so the store icon is the launcher icon and not a second design.
 
 Run from anywhere:  python3 tools/render_icon.py
@@ -30,7 +30,7 @@ S = 8
 VIEWPORT = 108
 SAFE = 72          # what a launcher actually shows of the 108dp canvas
 OUT_SIZE = 112     # what the README asks for
-STORE_SIZE = 512   # what fastlane asks for, and F-Droid reads
+STORE_SIZE = 512   # what fastlane asks for, and the release listing reads
 
 BACKGROUND = "#0B1B2E"
 WAVE = "#8AB4F8"

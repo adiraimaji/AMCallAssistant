@@ -7,7 +7,7 @@
 #
 # ANDROID_PLATFORM is the android.jar this compiles against, not the platform a
 # phone runs: one jar runs on every Android from 12 (d8 --min-api 31). It stays
-# pinned because the jar's bytes depend on it, and F-Droid's rebuild must make
+# pinned because the jar's bytes depend on it, and the release builder's rebuild must make
 # the same bytes.
 #
 # THE JAVAC MAJOR IS PART OF THE BUILD, and it is checked, not assumed. JDK 17
@@ -69,7 +69,7 @@ foreach ($candidate in $candidates) {
     Write-Host "skipping $candidate`: $version"
 }
 if (-not $JAVAC) {
-    Write-Error "no javac $JDK_MAJOR found. The daemon must be compiled by JDK $JDK_MAJOR - the same major F-Droid and CI use - or the APK is not reproducible. Install one and point AMCA_JAVA_HOME or JAVA_HOME at it."
+    Write-Error "no javac $JDK_MAJOR found. The daemon must be compiled by JDK $JDK_MAJOR - the same major the release listing and CI use - or the APK is not reproducible. Install one and point AMCA_JAVA_HOME or JAVA_HOME at it."
     exit 1
 }
 

@@ -170,6 +170,15 @@ final class AnswerMachine {
          *  so a restart can undo it. */
         void setMuted(boolean on);
 
+        /** Silence the phone's voice-call stream while this machine holds the
+         *  call, and put the previous volume back when it is done. The caller's
+         *  voice is still captured: this is the output, not the microphone. */
+        void silenceCall(boolean on);
+
+        /** Mute the call stream as soon as the call is answered, before the
+         *  greeting, without changing the volume level yet. */
+        void quietCall(boolean on);
+
         boolean muted();
 
         /** Start the greeting: lead-in, [checkTone] first if asked, the
@@ -578,6 +587,9 @@ final class AnswerMachine {
         }
         answered = true;
         answeredAt = effects.now();
+        // Quiet the phone's output at once: the caller must not be heard while
+        // the greeting is prepared. The level itself is lowered at the beep.
+        effects.quietCall(true);
         state = State.ANSWERING;
         audioPoll = effects.schedule(this::pollAudio, AUDIO_POLL_MS);
     }
@@ -1001,6 +1013,11 @@ final class AnswerMachine {
         }
         beepEndedAt = effects.now();
         state = State.MESSAGE;
+        // Only now, after the beep and with the call fully up, silence the
+        // phone's own call output. Changing it while the greeting was starting
+        // broke answering on some phones, and an outgoing call can reset the
+        // volume as it connects - so this is the one safe moment for both.
+        effects.silenceCall(true);
         if ((!testCall && maxMessageMs <= 0) || (callingMode && callLimitMs <= 0)) {
             silenceWatch = effects.schedule(this::watchSilence, SILENCE_CHECK_MS);
             effects.log("answer: greeting played; no limit - hanging up after "
@@ -1098,6 +1115,11 @@ final class AnswerMachine {
         if ((state != State.GREETING && state != State.MESSAGE) || ending) {
             return;
         }
+        // Android can clear a call-stream mute when the route or mode moves.
+        // Keep it applied for the whole message, not just at the beep.
+        if (state == State.MESSAGE) {
+            effects.silenceCall(true);
+        }
         if (!over && mutedAt > 0 && !effects.muted() && effects.callAudioUp()) {
             // A Calling Machine call keeps the caller's microphone shut for
             // its whole duration - an unmute here is Android's, not the user
@@ -1139,6 +1161,9 @@ final class AnswerMachine {
         if (mutedAt > 0) {
             effects.setMuted(false);
         }
+        // The caller is for the user now: give the phone's sound back at once.
+        effects.silenceCall(false);
+        effects.quietCall(false);
         talked = true;
         talkedAt = effects.now();
         state = State.TALKING;
@@ -1323,6 +1348,8 @@ final class AnswerMachine {
         Outcome outcome = null;
         if (answered) {
             effects.stopGreeting();
+            effects.silenceCall(false);
+            effects.quietCall(false);
             if (mutedAt > 0 && !talked) {
                 effects.setMuted(false);
             }

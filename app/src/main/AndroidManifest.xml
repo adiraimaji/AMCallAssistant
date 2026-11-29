@@ -326,6 +326,14 @@
             </intent-filter>
         </activity>
 
+        <!-- AM Call Assistant's own copy of the phone's contacts, with fields
+             the phone does not have. Editing it never touches the phone list. -->
+        <activity
+            android:name=".contacts.ContactDatabaseActivity"
+            android:exported="false"
+            android:label="Contact database"
+            android:theme="@style/Theme.AmCallAssistant" />
+
         <!-- Tasker/Locale plugin edit screens, under Plugin > AM Call Assistant. -->
         <activity
             android:name=".calling.CallingProfilesActivity"
@@ -335,7 +343,20 @@
         <activity
             android:name=".tasker.MainEditActivity"
             android:exported="true"
-            android:label="Toggle AM Call Assistant"
+            android:label="AM Call Assistant Toggle"
+            android:theme="@style/Theme.AmCallAssistant">
+            <intent-filter>
+                <action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="com.twofortyfouram.locale.intent.meta.ACTIVITY"
+                android:value="com.twofortyfouram.locale.intent.meta.ACTIVITY" />
+        </activity>
+        <activity
+            android:name=".tasker.QueryEditActivity"
+            android:exported="true"
+            android:label="AM Call Assistant Query"
             android:theme="@style/Theme.AmCallAssistant">
             <intent-filter>
                 <action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" />

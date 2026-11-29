@@ -4,7 +4,7 @@
 > JemRec; the changes made to the original project are listed in
 > [CHANGES.md](CHANGES.md).
 
-**Version 1.2 — current release**
+**Version 1.3 — current release**
 
 AM Call Assistant records phone calls and messenger calls on an unrooted Android
 phone, and can answer the call ringing right now with a spoken greeting. Its
@@ -35,6 +35,11 @@ Yevhen Yemchynskyi. See [Differences from JemRec](#differences-from-jemrec) and
   the default one, whose greeting, ring delay, Do Not Disturb choice and call
   duration are used. Each profile can be edited or deleted; the master switch,
   test call and carrier check stay on the list.
+- **Silence callers during messages** is on by default in Settings: while the
+  answering or calling machine holds a call, the phone's call sound is turned
+  off so the caller cannot be heard in the room. Your greeting still reaches
+  them, their voice is still recorded, and the old volume is put back when the
+  message ends. Some phones ignore call-volume changes.
 - Has a **Calling Machine**: profiles that place calls at a chosen date and
   time, play that profile's greeting when the other end answers, and stay in
   the call for its duration. A call can be set for a number of minutes or
@@ -45,11 +50,20 @@ Yevhen Yemchynskyi. See [Differences from JemRec](#differences-from-jemrec) and
   places are tagged in the
   recordings list. Android's exact-alarm allowance is requested when a profile
   is saved.
-- Has three **Tasker / Locale** actions under **Plugin → AM Call Assistant**.
+- Has four **Tasker / Locale** actions under **Plugin → AM Call Assistant**:
+  **AM Call Assistant Toggle**, **AM Answering Machine**, **AM Calling Machine**
+  and **AM Call Assistant Query**.
 - Number fields in the Calling Machine editor and the **AM Calling Machine**
   action open a dropdown of your contacts: tapping the field shows every phone
   number, typing in that same field filters the list, and picking a row fills
   the number. One row is shown per number.
+- **Contact database.** Settings → Contacts → Contact Database keeps its own
+  SQLite copy of the phone's contacts in a recycler view. Add a nickname, notes,
+  email, birthday or relationship to any contact; **Update database from phone**
+  keeps what you wrote, updates changed contacts and removes deleted ones, and
+  never changes the phone's contacts. The **AM Call Assistant Query** action
+  takes a number or name and hands your fields to the task as `%amca_*`
+  variables, ready for the actions that follow.
 - **Updates happen in the app.** Every opening checks GitHub for a newer release.
   When there is one, its release notes are shown with **Install** and **Cancel**;
   Install downloads `AM-Call-Assistant.apk` and passes it to Android's installer.
@@ -73,7 +87,7 @@ design. Where it differs from the upstream project:
   JemRec, with its own settings and recordings.
 - **Versioning.** This fork begins at 1.0; JemRec's earlier versions and
   changelogs are not part of its release history.
-- **Tasker action names.** *Toggle AM Call Assistant* replaces *Main service
+- **Tasker action names.** *AM Call Assistant Toggle* replaces *Main service
   on/off*; *AM Answering Machine* replaces *Answering machine controls*.
 - **Tasker variables.** `%BATT`, `%LOC` or any Tasker variable written in a
   greeting is replaced with its value before it is spoken, using Tasker's
@@ -97,6 +111,8 @@ design. Where it differs from the upstream project:
 - **Contact picker.** Phone numbers are read inside the app and offered in a
   dropdown attached to the number field; typing in the field filters the list.
   JemRec has no in-app contact picker.
+- **Contact database.** An editable, separate SQLite copy of contacts supplies
+  `%amca_*` variables to Tasker actions. JemRec has neither.
 - **Updates.** A built-in updater installs the newest release from GitHub;
   JemRec's setting opened the releases page in a browser.
 - **Release files.** The release APK is `AM-Call-Assistant.apk` and the debug
@@ -137,9 +153,16 @@ The recorder restarts after a reboot when the phone lets the app run on its own.
 
 Under **Plugin → AM Call Assistant**:
 
-- **Toggle AM Call Assistant** turns recording on or off when the action runs.
+- **AM Call Assistant Toggle** turns recording on or off when the action runs.
   Its *Revert* option puts back the setting that was there before the first
   plugin action.
+- **AM Call Assistant Query** takes a mobile number or a contact name and looks
+  it up in the app's own contact database. It sets `%amca_found`, `%amca_name`,
+  `%amca_number`, `%amca_numbers` (all the numbers on that contact),
+  `%amca_nickname`, `%amca_notes`, `%amca_email`,
+  `%amca_birthday` and `%amca_relationship` as local variables for the rest of
+  the task. Numbers match with or without a country code in either direction.
+  Tasker variables in the input work too.
 - **AM Calling Machine** places a call with the number, duration and greeting
   given in the action, or uses a saved profile chosen in the dropdown. A
   profile's minutes or seconds start when the action runs; **Tasker trigger**
@@ -147,14 +170,16 @@ Under **Plugin → AM Call Assistant**:
   choose **Custom** instead. Changing any field switches the dropdown back to
   Custom, leaving the saved profile alone.
 - **AM Answering Machine** answers the ringing call immediately, just once.
-  Choose the delay under Do Not Disturb, the call duration, and a greeting:
+  **Answer after** is typed in seconds (empty means App's Setting); the Do Not
+  Disturb choices and call duration are separate. The greeting is:
   written text with a voice, or a path to an audio file (Tasker variables work
   in the path). Both may be filled; the **Text** or **File** capsule you select
   says which one this action uses. A **Record** capsule is shown for a selected
-  profile that already has a recorded greeting. The single **Play greeting**
-  button at the top right of the Greeting section plays whatever type is
-  selected; no recording can be made here. Fields left at **App's Setting** follow whatever you chose
-  in the app at the time the action fires.
+  profile that already has a recorded greeting. The **Play greeting** button at
+  the top right of the Greeting section plays whatever type is selected and
+  becomes **Stop greeting** while it plays; no recording can be made here.
+  Fields left at **App's Setting** follow whatever you chose in the app at the
+  time the action fires.
   It can also use a saved answering profile from the dropdown; **Custom** keeps
   the fields typed here, and changing any field switches back to Custom. This
   action does not change the app's own answering settings.
@@ -197,7 +222,7 @@ Run `./gradlew test` for the unit and contract tests. More detail is in
   protocol fixtures and tests.
 - `icon/` — `icon.svg`, the source artwork for the app's icons.
 - `docs/` — manual, architecture and development notes, plus the website.
-- `fastlane/` — F-Droid/GitHub listing metadata.
+- `fastlane/` — GitHub release listing metadata.
 - `tools/` — device checks, screen recording and site tools.
 
 ## Privacy and security

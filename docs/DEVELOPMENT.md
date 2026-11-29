@@ -66,8 +66,8 @@ makes them for debug only, and its sources are debug's.
 
 The JDK major is exact because the daemon's bytes depend on it: measured, JDK 17
 and JDK 21 turn the same sources into dex files 264 bytes apart, and an APK that
-differs by machine is one F-Droid cannot reproduce. 21 is what F-Droid's build
-server runs, so 21 is what CI installs and what the daemon scripts insist on -
+differs by machine is one the release build cannot reproduce. 21 is what the
+pinned release builder runs, so 21 is what CI installs and what the daemon scripts insist on -
 `AMCA_JAVA_HOME` points them at one if the default is something else.
 
 **Dependency verification.** Every artifact the build downloads - libraries,
@@ -89,7 +89,7 @@ five - and CI failed on it before building anything (PR #105, 2026-11-19).
 Gradle adds what is new and keeps what the file holds, including what was
 written by hand: aapt2's jar for Linux and for Windows, which a Mac build never
 downloads - taken from dl.google.com and checked against the `.sha256` files
-published beside them - so CI and F-Droid's builder, on Linux, find theirs. A
+published beside them - so CI and the release builder, on Linux, find theirs. A
 new AGP brings a new aapt2: its three jars are added the same way. Javadoc
 and source jars are trusted as they are, as Gradle advises, for the IDEs that
 fetch them. Dependabot's Gradle pull requests fail their build until this is
@@ -605,7 +605,7 @@ CI runs the first four on each push to main and each pull request; each runs
 locally too.
 They exist because reviews kept finding bugs by chance that a tool finds every
 time. CI also makes the site again (`python3 tools/build_site.py`) and fails
-if `docs/` comes out other than committed, and the tests hold the F-Droid
+if `docs/` comes out other than committed, and the tests hold the release
 listing to its lengths (`ListingLimitsTest`).
 
 - **Lint is a gate.** `./gradlew lint`: every warning is an error, and there
@@ -735,7 +735,7 @@ tag:
     # ...merged to main as a PR, like everything else; main takes no direct push
 
 The version lives in `gradle.properties` and nowhere else, because that is
-where F-Droid's update checker reads it at each tag. When a merge to main
+where the release's own update checker reads it at each tag. When a merge to main
 changes that file to a version not yet released, the release workflow:
 
 - refuses a `versionCode` that is not `MAJOR*10000 + MINOR*100 + PATCH`;
@@ -749,14 +749,12 @@ changes that file to a version not yet released, the release workflow:
   other key than the one whose SHA-256 the README and the site publish;
 - tags that same merge commit and attaches `amcallassistant-0.9.apk` to the release.
 
-F-Droid takes it from there without being asked: its update checker reads
-`gradle.properties` at each new tag, adds a build entry, and publishes once its
-own build of that commit matches the APK attached here. Which means a release's
-APK has to stay on the releases page until F-Droid has built that version —
-delete it sooner and the check has nothing to compare against.
+The release's own update checker reads `gradle.properties` at each new tag and
+uses the changelog in `fastlane/metadata/android/en-US/changelogs/`. The APK has
+to stay on the releases page for the updater to hand it to Android.
 
-The tag has to point at a commit **on main**, because that commit is what
-F-Droid builds and what the APK's own version-control stamp names. Tags used to
+The tag has to point at a commit **on main**, because that commit is what the
+release build uses and what the APK's own version-control stamp names. Tags used to
 be pushed by hand, and that went wrong twice:
 
 - One went up with a push of main that was refused, so it pointed at a commit
@@ -777,10 +775,8 @@ a different certificate cannot install over an earlier one, whatever its version
 number. It lives outside this repository and always has — see `.gitignore`,
 which has refused signing material since before any existed.
 
-**The build is reproducible**, and that is what lets F-Droid carry the same
-key: F-Droid builds each tag on its own machine, checks the result against the
-APK on the release page byte for byte, and publishes the release APK, signed
-here, when they match. Three things used to differ, each found by building a
+**The build is reproducible**: a build of each tag on another machine checks
+byte for byte against the APK on the release page. Three things used to differ, each found by building a
 tag on a second machine and diffing against the release: the daemon jar's
 `zip` step stamped in the build's wall-clock time (`d8` now writes the jar,
 with the epoch); AGP stripped the native libraries only where an NDK happened

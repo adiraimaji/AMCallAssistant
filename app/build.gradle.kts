@@ -35,7 +35,7 @@ android {
     // path, and until now that worked only because 36.0.0 happens to be AGP's
     // default. Nothing declared it, so nothing would have caught AGP moving on:
     // the daemon build would fail on a machine that had never been told which
-    // build-tools to install - F-Droid's, for one, which installs only what the
+    // build-tools to install - the release builder's, for one, which installs only what the
     // Gradle build asks for plus what its metadata names. Stating it here makes
     // AGP install the version build.sh expects. Keep the two in step; build.sh
     // takes BUILD_TOOLS from the environment, so it can be told otherwise.
@@ -93,7 +93,7 @@ android {
             // Coverage of the unit and screen tests, only when asked for:
             // ./gradlew createDebugUnitTestCoverageReport -Pcoverage. A report
             // to read, not a gate, and JaCoCo slows every test it watches -
-            // so a plain build, and the release build F-Droid reproduces,
+            // so a plain build, and the release build the release listing reproduces,
             // carry none of it.
             enableUnitTestCoverage = providers.gradleProperty("coverage").isPresent
         }
@@ -154,7 +154,7 @@ android {
     // No Google Play dependency metadata. By default AGP writes an encrypted
     // list of the app's dependencies into the APK Signing Block at signing
     // time, for the Play Console to read - and nobody else can, which is why
-    // F-Droid's scanner refuses an APK that carries it. Found by their check
+    // the release builder's scanner refuses an APK that carries it. Found by their check
     // on the 0.5 release: "found extra signing block 'Dependency metadata'",
     // 5,977 bytes, inside the one part of the APK the reproducibility
     // comparison skips by design. There is no Play listing to inform.
@@ -170,7 +170,7 @@ android {
     // 0.3: the GitHub runner has an NDK and ran :app:stripReleaseDebugSymbols,
     // the machine without one did not, and the four libconscrypt_jni.so came
     // out the same size and different bytes - the only difference between the
-    // two APKs apart from the daemon jar. F-Droid's builder has no NDK unless
+    // two APKs apart from the daemon jar. the release builder's builder has no NDK unless
     // asked for one. Keeping the symbols removes the step on every machine,
     // and costs nothing: Conscrypt ships its libraries stripped already, which
     // is why the size never changed.
@@ -329,6 +329,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
     implementation("androidx.core:core-ktx:1.19.1")
+    // The contact database screen is a RecyclerView of editable contact rows.
+    implementation("androidx.recyclerview:recyclerview:1.2.1")
 
     // Playing a recording with the screen off: a media session in a service,
     // Android's documented route, under the system's media controls.
@@ -371,7 +373,7 @@ dependencies {
 
     // The screen tests: Robolectric runs the real Compose UI on the JVM, and
     // Roborazzi turns what it draws into a PNG to compare. Test-only, so the
-    // release APK - and F-Droid's reproducible build of it - is untouched;
+    // release APK - and the release builder's reproducible build of it - is untouched;
     // no Gradle plugin either, so a release build resolves nothing new.
     testImplementation("org.robolectric:robolectric:4.18")
     testImplementation("io.github.takahirom.roborazzi:roborazzi:1.79.0")

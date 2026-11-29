@@ -31,22 +31,13 @@ mode's setup again and keeps your recordings, permissions and pairing.
 
 ## Installing
 
-**The easy way is F-Droid**: install the F-Droid client, search for AM Call
-Assistant, and updates arrive like any other app's. The listing is at
-`f-droid.org/packages/com.adiraimaji.amcallassistant`. None of the rest of this
-section applies — F-Droid is an installer the phone already trusts once you
-have allowed it.
+**Download the APK** from the project's **Releases** page and open it. Android
+asks whether to allow installing from whatever you opened it with — a browser,
+or a file manager — and that permission is granted per app, not once for the
+phone.
 
-**Or download the APK** from the project's **Releases** page and open it.
-Android asks whether to allow installing from whatever you opened it with — a
-browser, or a file manager — and that permission is granted per app, not once
-for the phone.
-
-Either way you get the same file. F-Droid builds each release on their own
-machine, checks the result against the APK on the Releases page byte for byte,
-and publishes this project's signed APK rather than one of their own — so
-whichever way you installed it, the other can update it in place, with no
-uninstall and no pairing again.
+Every release is signed with the same key, so an update installs over the
+version before it with no uninstall and no pairing again.
 
 **Play Protect may object, and what it takes differs by phone.** It warns about
 apps it has not seen before, which is every app that is not on Google Play, so
@@ -293,6 +284,29 @@ is always kept. The Calls tab marks a call that was left out.
 
 It needs permission to read the call log and your contacts, to tell who a call
 was with; its screen asks for it if you have not given it.
+
+## Contact database
+
+Settings → Contacts → **Contact Database** keeps AM Call Assistant's own copy
+of your contacts, one row per contact with all of that person's numbers, stored
+as digits with a leading + where the phone had one. Tap a row to add a
+nickname, notes, email, birthday or relationship to it: these are the app's
+fields and are never written back to the phone. **Update database from phone**
+copies in new contacts, updates changed ones and removes contacts that are
+gone, while keeping what you wrote. The Tasker action **AM Call Assistant
+Query** takes a number or name and passes those fields to the rest of the task
+as %amca_ variables.
+
+**Silence callers during messages**, in Settings, is on by default. While the
+answering or calling machine holds a call, the phone's call sound is muted and
+its volume set to zero; your greeting still reaches the caller and their voice
+is still recorded. The previous volume is put back when the message ends or you
+take the call. Some phones ignore call-volume changes.
+
+In the answering and calling editors, **Play greeting** becomes **Stop
+greeting** while a preview plays, for recorded, typed and audio-file greetings.
+In the Tasker answering action, **Answer after** is typed in seconds, empty for
+App's Setting, just as in the app's Answering Machine editor.
 
 ## File names
 

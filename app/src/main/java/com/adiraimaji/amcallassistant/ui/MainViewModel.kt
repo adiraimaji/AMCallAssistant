@@ -599,6 +599,8 @@ class MainViewModel @JvmOverloads constructor(
 
     fun setAfterCallNotice(on: Boolean) = settings.setAfterCallNotice(on)
 
+    fun setSilenceMachineCalls(on: Boolean) = settings.setSilenceMachineCalls(on)
+
     fun setLook(look: Look) = settings.setLook(look)
 
     fun setLightDark(lightDark: LightDark) = settings.setLightDark(lightDark)

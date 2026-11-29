@@ -27,7 +27,7 @@ Run from anywhere:  python3 tools/shoot.py
                     python3 tools/shoot.py deck dark calls  (only those looks,
                                           themes and screens; any of each)
                     python3 tools/shoot.py --listing   (no phone: re-derive the
-                                          README and F-Droid copies from disk)
+                                          README and the release listing copies from disk)
 """
 import os
 import pathlib
@@ -52,17 +52,17 @@ LOOKS = {"memo": "MEMO", "deck": "DECK", "multitrack": "MULTITRACK"}
 THEMES = {"light": "no", "dark": "yes"}
 SCREENS = ("home", "calls", "settings", "answering", "theme", "whenoff", "selftest")
 
-# The F-Droid listing, full resolution, shown in the order of its file names.
+# The the release listing listing, full resolution, shown in the order of its file names.
 #
-# F-DROID NEVER FORGETS A FILE NAME. fdroidserver copies the listing into its
-# repo at each build and deletes nothing (fdroidserver issue #490, open since
+# THE LISTING NEVER FORGETS A FILE NAME. the listing server copies the listing into its
+# repo at each build and deletes nothing (the listing server issue #490, open since
 # 2018; insert_localized_app_metadata only copies), then shows every file there.
 # The names used to say what each shot was and where it stood, so every change
 # added names and the old pictures stayed: the page showed 18 shots on
 # 2026-10-28, ten of them from before the three looks. Asked in 2022 whether
-# they could be removed by hand, F-Droid said "Not currently sadly" (its forum).
+# they could be removed by hand, the release listing said "Not currently sadly" (its forum).
 #
-# So the names below are every one F-Droid has ever been given, kept for good,
+# So the names below are every one the release listing has ever been given, kept for good,
 # each with a current picture: what a name says is history, not the picture.
 # Sorted, they are the gallery's order - checked in listing(). The first nine
 # are the three looks, then the rest in Memo, the default (the user's choice,
@@ -443,14 +443,14 @@ def thumbnails() -> None:
 
 
 def listing() -> None:
-    """The F-Droid copies: full resolution, from the shots above, under the
-    names F-Droid already has (see LISTING_ORDER). Every name gets a picture,
-    or the old one F-Droid holds under it stays on the page."""
+    """The the release listing copies: full resolution, from the shots above, under the
+    names the release listing already has (see LISTING_ORDER). Every name gets a picture,
+    or the old one the release listing holds under it stays on the page."""
     import shutil
 
     names = [name for name, *_ in LISTING_ORDER]
     if names != sorted(names):
-        sys.exit("LISTING_ORDER is not in file-name order: F-Droid would show it shuffled")
+        sys.exit("LISTING_ORDER is not in file-name order: the release listing would show it shuffled")
     missing = [f"{look}/{theme}/{screen}" for _, look, theme, screen in LISTING_ORDER
                if not (OUT / look / theme / f"{screen}.png").exists()]
     if missing:
@@ -458,7 +458,7 @@ def listing() -> None:
     LISTING.mkdir(parents=True, exist_ok=True)
     for old in LISTING.glob("*.png"):
         if old.name not in names:
-            sys.exit(f"{old.name} is not in LISTING_ORDER: F-Droid keeps every name it is given")
+            sys.exit(f"{old.name} is not in LISTING_ORDER: the release listing keeps every name it is given")
     for name, look, theme, screen in LISTING_ORDER:
         target = LISTING / name
         shutil.copyfile(OUT / look / theme / f"{screen}.png", target)
@@ -466,7 +466,7 @@ def listing() -> None:
 
 
 if __name__ == "__main__":
-    # `--listing` rebuilds the README and F-Droid copies from the full-size
+    # `--listing` rebuilds the README and the release listing copies from the full-size
     # shots already on disk, with no phone attached.
     if sys.argv[1:] == ["--listing"]:
         thumbnails()

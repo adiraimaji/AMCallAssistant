@@ -710,11 +710,8 @@ main.home { max-width: none; padding: 0 0 2rem; }
 }
 .facts li::before { content: "\2713"; color: var(--play); font-weight: 700; margin-right: .45rem; }
 
-/* Store-badge shaped. The logo is a copy in docs/, not a link to F-Droid's
-   site: this page fetches nothing from anywhere else (the privacy policy says
-   so). F-Droid's blue is F-Droid's own (#1976D2, from the logo) and stays
-   that blue in both themes, as a brand colour does; the GitHub one takes the
-   page's colours, so it reads as the second choice in either. */
+/* Store-badge shaped. This page fetches nothing from anywhere else (the
+   privacy policy says so); the GitHub mark is an inline copy. */
 .store {
   display: inline-flex; align-items: center; gap: .7rem;
   padding: .55rem 1.25rem .55rem .85rem; border-radius: 14px;
@@ -727,22 +724,11 @@ main.home { max-width: none; padding: 0 0 2rem; }
   text-transform: uppercase; opacity: .85; line-height: 1.2;
 }
 .store strong { display: block; font-size: 1.2rem; line-height: 1.15; }
-.store.fdroid {
-  background: #1976D2; color: #fff;
-  box-shadow: 0 10px 22px -12px rgba(25, 118, 210, .9);
-}
-.store.fdroid:hover { background: #1565C0; }
-/* On a white tile: the logo's robot has a body in F-Droid's own blue, and on a
-   button of that same blue only its green head showed. */
-.store.fdroid img { width: 38px; height: 38px; padding: 4px; border-radius: 10px; background: #fff; }
 .store.github { background: var(--raise); color: var(--ink); border-color: var(--line); }
 .store.github svg { width: 28px; height: 28px; margin: 2px; }
 .store.github:hover { border-color: var(--ink-mid); }
-/* Side by side on a phone too: two buttons stacked read as two unrelated
-   things, and at full size the pair is a few pixels too wide for 375px. */
 @media (max-width: 26rem) {
   .store { gap: .5rem; padding: .5rem .85rem .5rem .6rem; }
-  .store.fdroid img { width: 34px; height: 34px; padding: 3px; }
   .store.github svg { width: 24px; height: 24px; }
   .store strong { font-size: 1.08rem; }
 }
@@ -1151,8 +1137,8 @@ main:not(.home) .chart { margin: 1.6rem 0; max-width: none; }
 .faq details > div p { margin: 0 0 .6rem; }
 
 .closing { text-align: center; }
-/* The app icon only - the child combinator keeps this off the F-Droid logo
-   inside the button below it, which it once turned into a block of its own. */
+/* The app icon only - the child combinator keeps this off any mark inside a
+   button below it, which it once turned into a block of its own. */
 .closing > img { display: block; margin: 0 auto 1.1rem; border-radius: 22%; }
 .closing .intro { margin-left: auto; margin-right: auto; }
 .closing .cta { justify-content: center; align-items: center; }
@@ -1211,7 +1197,6 @@ main:not(.home) .chart { margin: 1.6rem 0; max-width: none; }
 }
 :root[data-look="deck"] .store { border-radius: 10px; }
 :root[data-look="deck"] .store.github { background: var(--key); border-color: var(--key-edge); box-shadow: 0 3px 0 var(--key-edge); }
-:root[data-look="deck"] .store.fdroid { box-shadow: 0 3px 0 #0D47A1; }
 :root[data-look="deck"] .store strong { font-weight: 400; letter-spacing: .02em; }
 :root[data-look="deck"] th { text-transform: uppercase; letter-spacing: .05em; font-weight: 400; font-size: .84rem; }
 :root[data-look="deck"] .reason h3 svg { color: var(--ink); }

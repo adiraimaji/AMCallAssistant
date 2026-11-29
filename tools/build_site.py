@@ -20,7 +20,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
 REPO = "https://github.com/adiraimaji/AMCallAssistant"
-FDROID = "https://f-droid.org/packages/com.adiraimaji.amcallassistant/"
 # The one way to support the project: a Ukrainian service, because the ones
 # better known abroad (PayPal, Buy Me a Coffee) do not pay out to Ukraine.
 DONATE = "https://donatello.to/adiraimaji"
@@ -590,11 +589,8 @@ main.home { max-width: none; padding: 0 0 2rem; }
 }
 .facts li::before { content: "\\2713"; color: var(--play); font-weight: 700; margin-right: .45rem; }
 
-/* Store-badge shaped. The logo is a copy in docs/, not a link to F-Droid's
-   site: this page fetches nothing from anywhere else (the privacy policy says
-   so). F-Droid's blue is F-Droid's own (#1976D2, from the logo) and stays
-   that blue in both themes, as a brand colour does; the GitHub one takes the
-   page's colours, so it reads as the second choice in either. */
+/* Store-badge shaped. This page fetches nothing from anywhere else (the
+   privacy policy says so); the GitHub mark is an inline copy. */
 .store {
   display: inline-flex; align-items: center; gap: .7rem;
   padding: .55rem 1.25rem .55rem .85rem; border-radius: 14px;
@@ -607,22 +603,11 @@ main.home { max-width: none; padding: 0 0 2rem; }
   text-transform: uppercase; opacity: .85; line-height: 1.2;
 }
 .store strong { display: block; font-size: 1.2rem; line-height: 1.15; }
-.store.fdroid {
-  background: #1976D2; color: #fff;
-  box-shadow: 0 10px 22px -12px rgba(25, 118, 210, .9);
-}
-.store.fdroid:hover { background: #1565C0; }
-/* On a white tile: the logo's robot has a body in F-Droid's own blue, and on a
-   button of that same blue only its green head showed. */
-.store.fdroid img { width: 38px; height: 38px; padding: 4px; border-radius: 10px; background: #fff; }
 .store.github { background: var(--raise); color: var(--ink); border-color: var(--line); }
 .store.github svg { width: 28px; height: 28px; margin: 2px; }
 .store.github:hover { border-color: var(--ink-mid); }
-/* Side by side on a phone too: two buttons stacked read as two unrelated
-   things, and at full size the pair is a few pixels too wide for 375px. */
 @media (max-width: 26rem) {
   .store { gap: .5rem; padding: .5rem .85rem .5rem .6rem; }
-  .store.fdroid img { width: 34px; height: 34px; padding: 3px; }
   .store.github svg { width: 24px; height: 24px; }
   .store strong { font-size: 1.08rem; }
 }
@@ -1031,8 +1016,8 @@ main:not(.home) .chart { margin: 1.6rem 0; max-width: none; }
 .faq details > div p { margin: 0 0 .6rem; }
 
 .closing { text-align: center; }
-/* The app icon only - the child combinator keeps this off the F-Droid logo
-   inside the button below it, which it once turned into a block of its own. */
+/* The app icon only - the child combinator keeps this off any mark inside a
+   button below it, which it once turned into a block of its own. */
 .closing > img { display: block; margin: 0 auto 1.1rem; border-radius: 22%; }
 .closing .intro { margin-left: auto; margin-right: auto; }
 .closing .cta { justify-content: center; align-items: center; }
@@ -1091,7 +1076,6 @@ main:not(.home) .chart { margin: 1.6rem 0; max-width: none; }
 }
 :root[data-look="deck"] .store { border-radius: 10px; }
 :root[data-look="deck"] .store.github { background: var(--key); border-color: var(--key-edge); box-shadow: 0 3px 0 var(--key-edge); }
-:root[data-look="deck"] .store.fdroid { box-shadow: 0 3px 0 #0D47A1; }
 :root[data-look="deck"] .store strong { font-weight: 400; letter-spacing: .02em; }
 :root[data-look="deck"] th { text-transform: uppercase; letter-spacing: .05em; font-weight: 400; font-size: .84rem; }
 :root[data-look="deck"] .reason h3 svg { color: var(--ink); }
@@ -1609,20 +1593,12 @@ SETUP = [
           "pairing."),
 
     ("h2", "Installing"),
-    ("p", "**The easy way is F-Droid**: install the F-Droid client, search for "
-          "AM Call Assistant, and updates arrive like any other app's. The listing is at "
-          "`f-droid.org/packages/com.adiraimaji.amcallassistant`. None of the rest of this "
-          "section applies — F-Droid is an installer the phone already trusts "
-          "once you have allowed it."),
-    ("p", "**Or download the APK** from the project's **Releases** page and open "
+    ("p", "**Download the APK** from the project's **Releases** page and open "
           "it. Android asks whether to allow installing from whatever you opened "
           "it with — a browser, or a file manager — and that permission is "
           "granted per app, not once for the phone."),
-    ("p", "Either way you get the same file. F-Droid builds each release on "
-          "their own machine, checks the result against the APK on the Releases "
-          "page byte for byte, and publishes this project's signed APK rather "
-          "than one of their own — so whichever way you installed it, the other "
-          "can update it in place, with no uninstall and no pairing again."),
+    ("p", "Every release is signed with the same key, so an update installs over "
+          "the version before it with no uninstall and no pairing again."),
     ("p", "**Play Protect may object, and what it takes differs by phone.** It "
           "warns about apps it has not seen before, which is every app that is "
           "not on Google Play, so this is not a judgement about AM Call Assistant. Three "
@@ -1859,6 +1835,29 @@ SETUP = [
           "call that was left out."),
     ("p", "It needs permission to read the call log and your contacts, to tell "
           "who a call was with; its screen asks for it if you have not given it."),
+
+    ("h2", "Contact database"),
+    ("p", "Settings → Contacts → **Contact Database** keeps AM Call Assistant's "
+          "own copy of your contacts, one row per contact with all of that "
+          "person's numbers, stored as digits with a leading + where the phone "
+          "had one. Tap a row to add a nickname, notes, email, birthday or "
+          "relationship to it: these are the app's fields and are never written "
+          "back to the phone. **Update database from phone** copies in new "
+          "contacts, updates changed ones and removes contacts that are gone, "
+          "while keeping what you wrote. The Tasker action **AM Call Assistant "
+          "Query** takes a number or name and passes those fields to the rest "
+          "of the task as %amca_ variables."),
+    ("p", "**Silence callers during messages**, in Settings, is on by default. "
+          "While the answering or calling machine holds a call, the phone's "
+          "call sound is muted and its volume set to zero; your greeting still "
+          "reaches the caller and their voice is still recorded. The previous "
+          "volume is put back when the message ends or you take the call. "
+          "Some phones ignore call-volume changes."),
+    ("p", "In the answering and calling editors, **Play greeting** becomes "
+          "**Stop greeting** while a preview plays, for recorded, typed and "
+          "audio-file greetings. In the Tasker answering action, **Answer "
+          "after** is typed in seconds, empty for App's Setting, just as in "
+          "the app's Answering Machine editor."),
 
     ("h2", "File names"),
     ("p", "**File names**, in Settings, decides what a new recording is called. "
@@ -3014,9 +3013,6 @@ def page(title: str, description: str, body: str, here: str, main_class: str = "
       <a href="{DONATE}">Support AM Call Assistant</a>
     </nav>
     <p>AM Call Assistant is free software under the Apache&nbsp;2.0 licence.</p>
-    <p class="credit">The F-Droid logo is by William Theaker, Robert Martinez and
-       Andrew Nayenko, under
-       <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC&nbsp;BY-SA&nbsp;3.0</a>.</p>
   </div>
 </footer>
 {VIEWER}
@@ -3069,10 +3065,8 @@ ICONS = {
         "M5 16c0 3.87 3.13 7 7 7s7-3.13 7-7v-4H5v4zM16.12 4.37l2.1-2.1-.82-.83-2.3 2.31C14.16 3.28 13.12 3 12 3s-2.16.28-3.09.75L6.6 1.44l-.82.83 2.1 2.1C6.14 5.64 5 7.68 5 10v1h14v-1c0-2.32-1.14-4.36-2.88-5.63zM9 9c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm6 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"),
 }
 
-# The two ways to get it, as two buttons of one shape. F-Droid's is in
-# F-Droid's blue with F-Droid's logo - docs/fdroid-logo.svg, their artwork,
-# unmodified (see NOTICE.md) - because it is the way to install. The APK's is
-# the quieter of the two, with GitHub's mark, because that is where it goes.
+# The way to get it: a store-badge shaped link to the Releases page, with the
+# GitHub mark inlined so the page fetches nothing from anywhere else.
 GITHUB_MARK = (
     '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 '
     '3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53'
@@ -3085,13 +3079,9 @@ GITHUB_MARK = (
 )
 
 STORES = f"""<div class="cta">
-      <a class="store fdroid" href="{FDROID}">
-        <img src="fdroid-logo.svg" alt="" width="32" height="32">
-        <span><small>Get it on</small><strong>F-Droid</strong></span>
-      </a>
       <a class="store github" href="{REPO}/releases">
         {GITHUB_MARK}
-        <span><small>Get it on</small><strong>GitHub</strong></span>
+        <span><small>Download from</small><strong>GitHub</strong></span>
       </a>
     </div>"""
 
@@ -3348,16 +3338,15 @@ WHY = [
     ("rules", "Your rules",
      "Record every call or be asked first, keep only some people&rsquo;s calls, "
      "and let old or very short recordings clear themselves away."),
-    ("open", "Free, open and verifiable",
-     "Apache-2.0, and F-Droid rebuilds every release from this source and "
-     "checks it matches, byte for byte."),
+    ("open", "Free and open",
+     "Apache-2.0. Every release is built from this source and the APK "
+     "signed with the project key."),
 ]
 
 # (title, text, where in the manual, the link's words)
 STEPS = [
     ("Install it",
-     "From F-Droid, or the APK from the Releases page &mdash; the same signed "
-     "file either way, so each can update the other.",
+     "The signed APK from the Releases page; later releases install over it.",
      "setup.html#installing", "Trouble installing?"),
     ("Follow the setup",
      "AM Call Assistant walks you through it and watches for each step: Developer options, "
@@ -3556,8 +3545,8 @@ FAQ = [
      "Play removed call recorders in 2022 by forbidding the Accessibility API "
      "for recording, and no policy change since has re-opened the door. That is "
      "a distribution decision, not a technical one &mdash; the app itself never "
-     "needed Play, and F-Droid asks only that a build be free software and "
-     "reproducible from its source, which this one is. It never will be on "
+     "needed Play. It is free software under Apache-2.0 and is distributed "
+     "from GitHub Releases. It never will be on "
      "Play."),
      ("How do I get a new version?",
       "AM Call Assistant checks GitHub when it opens. If a newer release is "
@@ -3566,11 +3555,7 @@ FAQ = [
       "&rarr; About &rarr; <em>Check for Update</em> runs the check yourself and "
       "confirms when you already have the newest. The same APK is on "
       "<a href=\"https://github.com/adiraimaji/AMCallAssistant/releases\">Releases</a> "
-      "for a manual install. F-Droid builds each release on its own machines "
-      "and checks it against the APK there before publishing it, which takes "
-      "some days. What it publishes is that same APK, signed by AM Call "
-      "Assistant&rsquo;s own key, so the one from Releases installs over "
-      "F-Droid&rsquo;s as an update &mdash; nothing lost, no pairing again."),
+      "for a manual install."),
     ("Is recording calls legal?",
      "It depends on where you and the other person are: some places need one "
      "party&rsquo;s consent, some everyone&rsquo;s, some a spoken notice. That "
@@ -3726,7 +3711,7 @@ INDEX_BODY = f"""
     <ul class="facts">
       <li>Free and open source</li>
       <li>No account, no cloud</li>
-      <li>Built and checked by F-Droid</li>
+      <li>Signed with the project key</li>
     </ul>
   </div>
   <div class="phones">
@@ -4090,7 +4075,7 @@ HOW_BODY = f"""
      permission, one Android does not let apps ask for: AM Call Assistant&rsquo;s recorder
      allows it, and turning off Exact call tracking in Settings takes it
      back.</p>
-  <p>Every permission, in the order F-Droid&rsquo;s listing page shows them,
+  <p>Every permission, in the order the release listing shows them,
      because a permission a call recorder does not explain is one its user has
      to guess at:</p>
   <table>

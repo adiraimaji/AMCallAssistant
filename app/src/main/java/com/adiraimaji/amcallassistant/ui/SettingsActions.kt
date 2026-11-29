@@ -162,6 +162,14 @@ internal class SettingsActions(
         state.update { it.copy(afterCallNotice = on) }
     }
 
+    /** Silence the caller on the phone while an answering or calling machine
+     *  holds the call. On by default; the recorder is told at once. */
+    fun setSilenceMachineCalls(on: Boolean) {
+        com.adiraimaji.amcallassistant.capture.CallSilence.set(app, on)
+        state.update { it.copy(silenceMachineCalls = on) }
+        answer.pushSilenceSetting()
+    }
+
     /** Both sides of a call in both ears, or each in its own. The playing
      *  recording follows at once: PlaybackService watches the setting. */
     fun setBothEars(on: Boolean) {

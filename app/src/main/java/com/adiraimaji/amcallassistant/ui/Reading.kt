@@ -89,6 +89,7 @@ internal fun asSaved(app: Application, state: UiState): UiState = state.copy(
     keepPairedWaiting = KeepPaired.waiting(app),
     keepPairedRefused = KeepPaired.refused(app),
     automatic = RecordingMode.of(app) == RecordingMode.AUTOMATIC,
+    silenceMachineCalls = com.adiraimaji.amcallassistant.capture.CallSilence.enabled(app),
     afterCallNotice = AfterCall.enabled(app),
     playThrough = PlayThroughSetting.of(app),
     bothEars = BothEarsSetting.of(app),

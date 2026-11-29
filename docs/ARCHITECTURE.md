@@ -12,6 +12,7 @@ this one is - or to check that it does what it says.
 **Contents**
 
 - [The fact and the obstacle](#the-fact-and-the-obstacle)
+- [Contacts the app owns](#contacts-the-app-owns)
 - The recorder: [ADB host and device](#the-phone-is-both-adb-host-and-adb-device) ·
   [the other bootstrap](#the-other-bootstrap-shizuku) ·
   [bootstrap, not transport](#adb-is-a-bootstrap-not-a-transport) ·
@@ -91,6 +92,28 @@ it. Changing it saves the new method and marks setup unfinished so its steps
 run again; recordings, runtime permissions and any pairing are kept. On the
 Shizuku route `currentStep()` returns FINISHING only while setup is genuinely
 unfinished, so the last step reaches READY once `finish()` has succeeded.
+
+## Contacts the app owns
+
+`PhoneContacts` reads the system provider. `ContactDatabase` groups those rows
+into **one row per contact** in `amca_contacts.db`: the lookup key, the phone's
+name, all of that person's numbers stored as digits with a leading `+` where the
+phone had one, and five fields the app owns — nickname, notes, email, birthday
+and relationship. A sync follows the lookup key when a number changes so those
+five fields survive, updates changed names and numbers, and deletes contacts
+that are gone. It never writes to the phone. The app's settings send the choice
+to silence the caller through a fourth field of the answering wire; the daemon
+mutes the stream as the call is answered, drops the level at the beep and
+re-asserts the mute through the message, then restores the saved volume.
+
+The Contact Database activity is a RecyclerView of that copy. The **AM Call
+Assistant Query** action takes a number or name, looks the contact up by number,
+exact or partial name, or a name inside a sentence, then finishes through
+`TaskerResult` with `%amca_*` local variables for the actions that follow in
+the task. Its edit activity requests a short synchronous finish and advertises
+the same names through Tasker's relevant-variables extension, so they appear in
+Tasker's variable picker. Calling and answering actions leave variables alone;
+Query is the deliberate way to fetch them.
 
 ## ADB is a bootstrap, not a transport
 
@@ -3137,7 +3160,7 @@ does the capturing, including your greeting for the answering machine, and only
 while you are recording it — and a call recorder that asks for the microphone
 anyway is asking for something it does not use.
 
-This is the whole list, in the order F-Droid's listing page shows it, because a
+This is the whole list, in the order the release listing shows it, because a
 permission a call recorder does not explain is one its user has to guess at:
 
 | Permission | Why |

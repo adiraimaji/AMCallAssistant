@@ -33,6 +33,8 @@ object CallingGreetings {
         val recording: Boolean = false,
         val tookAt: Long = 0L,
         val error: String? = null,
+        /** A greeting preview is playing; the button reads "Stop greeting". */
+        val playing: Boolean = false,
     )
 
     private const val DIR = "calling_greetings"
@@ -182,19 +184,35 @@ object CallingGreetings {
         _state.update { it.copy(seconds = null) }
     }
 
+    private var previewJob: Job? = null
+
+    /** Start one preview, stopping any other, and let the button offer Stop. */
+    fun preview(pcm: ByteArray) {
+        if (pcm.isEmpty()) return
+        stopPreview()
+        val track = Greeting.preview(pcm) ?: return
+        previewTrack = track
+        _state.update { it.copy(playing = true) }
+        previewJob = scope.launch {
+            delay((pcm.size / 2.0 / Greeting.RATE * 1000).toLong() + 300)
+            if (previewTrack === track) stopPreview()
+        }
+    }
+
     fun togglePreview(context: Context, id: String) {
         if (previewTrack != null) {
             stopPreview()
             return
         }
-        val pcm = pcm(context, id) ?: return
-        stopPreview()
-        previewTrack = Greeting.preview(pcm)
+        pcm(context, id)?.let(::preview)
     }
 
     fun stopPreview() {
+        previewJob?.cancel()
+        previewJob = null
         previewTrack?.let { runCatching { it.stop(); it.release() } }
         previewTrack = null
+        _state.update { it.copy(playing = false) }
     }
 
     private fun busy(on: Boolean) = _state.update { it.copy(busy = on) }

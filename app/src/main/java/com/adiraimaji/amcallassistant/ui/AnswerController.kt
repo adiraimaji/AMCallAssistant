@@ -303,6 +303,10 @@ class AnswerController(
         }
     }
 
+    /** Settings changed the voice-call silence choice: send the answering
+     *  wire again, without a snackbar for a failure. */
+    fun pushSilenceSetting() = push(asked = false)
+
     /** [take] no longer may have the microphone: let go for the whole
      *  process (Greeting.letGo: playing allowed again), and on this screen
      *  if it is still this screen's take. */

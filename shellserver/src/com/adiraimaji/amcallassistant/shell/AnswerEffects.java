@@ -183,6 +183,68 @@ final class AnswerEffects implements AnswerMachine.Effects {
         return callAudio.isMicrophoneMute();
     }
 
+    /** The volume from before this machine silenced the call. The marker is
+     *  for a restart mid-message: the next process puts the volume back. */
+    private int voiceVolumeBefore = -1;
+
+    private boolean silenceWanted() {
+        AnswerSettings settings = Answering.answerSettings;
+        return settings != null && settings.silenceCaller;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void quietCall(boolean on) {
+        if (!silenceWanted()) {
+            return;
+        }
+        try {
+            // The mute flag, unlike a zero volume level, has no floor: some
+            // phones keep a little sound at volume 0. Applied as the call is
+            // answered so the caller is not heard during the greeting.
+            callAudio.setStreamMute(AudioManager.STREAM_VOICE_CALL, on);
+            Ln.i("answer: call stream " + (on ? "muted" : "unmuted") + " ("
+                    + callAudio.getStreamVolume(AudioManager.STREAM_VOICE_CALL) + ")");
+        } catch (Throwable t) {
+            Ln.w("answer: could not " + (on ? "mute" : "unmute") + " the call stream: " + t);
+        }
+    }
+
+    @Override
+    public void silenceCall(boolean on) {
+        if (!silenceWanted()) {
+            return;
+        }
+        try {
+            if (on) {
+                if (voiceVolumeBefore < 0) {
+                    int current = callAudio.getStreamVolume(AudioManager.STREAM_VOICE_CALL);
+                    voiceVolumeBefore = current;
+                    java.io.FileWriter marker = new java.io.FileWriter(Paths.CALL_VOLUME_MARKER);
+                    try {
+                        marker.write(Integer.toString(current));
+                    } finally {
+                        marker.close();
+                    }
+                    Ln.i("answer: call stream was at " + current);
+                }
+                // Setting the level can clear the mute flag on some Android
+                // versions, so the flag goes on *after* the volume is dropped,
+                // and is put back on every re-assert during the message.
+                callAudio.setStreamVolume(AudioManager.STREAM_VOICE_CALL, 0, 0);
+                quietCall(true);
+            } else if (voiceVolumeBefore >= 0) {
+                quietCall(false);
+                callAudio.setStreamVolume(AudioManager.STREAM_VOICE_CALL, voiceVolumeBefore, 0);
+                Ln.i("answer: call stream restored to " + voiceVolumeBefore);
+                voiceVolumeBefore = -1;
+                Paths.CALL_VOLUME_MARKER.delete();
+            }
+        } catch (Throwable t) {
+            Ln.w("answer: could not " + (on ? "silence" : "restore") + " the call stream: " + t);
+        }
+    }
+
     @Override
     public void playGreeting(boolean checkTone, int path) {
         AnswerMachine machine = Answering.answerMachine;

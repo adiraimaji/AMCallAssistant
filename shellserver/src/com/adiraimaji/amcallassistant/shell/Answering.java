@@ -88,7 +88,9 @@ final class Answering {
      *  microphone may still be muted. Give it back. False while a call is up
      *  and the mute is left for its end; true when nothing is left to do. */
     static boolean giveBackStaleMute() {
-        if (!Paths.MUTE_MARKER.exists() || Platform.callAudio == null) {
+        boolean mutedMarker = Paths.MUTE_MARKER.exists();
+        boolean volumeMarker = Paths.CALL_VOLUME_MARKER.exists();
+        if ((!mutedMarker && !volumeMarker) || Platform.callAudio == null) {
             return true;
         }
         try {
@@ -96,21 +98,41 @@ final class Answering {
             if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION) {
                 // A call is up: the message this mute was for, its caller
                 // still on - muted, the room stays out - or a call of the
-                // user's, muted by them. Not this process's to unmute: the
-                // marker is looked at again as that call ends (Calls.endCall).
-                Ln.i("answer: a mute left by a message, and a call up; the microphone stays until it ends");
+                // user's, muted by them. Not this process's to undo: the
+                // markers are looked at again as that call ends.
+                Ln.i("answer: a message left a mute or a silent call, and a call is up; both stay until it ends");
                 return false;
             }
         } catch (Throwable ignored) {
-            // Cannot tell: as before, give it back.
+            // Cannot tell: as before, give them back.
         }
-        try {
-            Platform.callAudio.setMicrophoneMute(false);
-            Ln.w("answer: the microphone was left muted by a message; unmuted it");
-        } catch (Throwable t) {
-            Ln.e("answer: could not unmute the microphone a previous run muted", t);
+        if (mutedMarker) {
+            try {
+                Platform.callAudio.setMicrophoneMute(false);
+                Ln.w("answer: the microphone was left muted by a message; unmuted it");
+            } catch (Throwable t) {
+                Ln.e("answer: could not unmute the microphone a previous run muted", t);
+            }
+            Paths.MUTE_MARKER.delete();
         }
-        Paths.MUTE_MARKER.delete();
+        if (volumeMarker) {
+            try {
+                java.io.BufferedReader reader = new java.io.BufferedReader(
+                        new java.io.FileReader(Paths.CALL_VOLUME_MARKER));
+                int volume;
+                try {
+                    volume = Integer.parseInt(reader.readLine().trim());
+                } finally {
+                    reader.close();
+                }
+                Platform.callAudio.setStreamMute(AudioManager.STREAM_VOICE_CALL, false);
+                Platform.callAudio.setStreamVolume(AudioManager.STREAM_VOICE_CALL, volume, 0);
+                Ln.w("answer: the call stream was left silent by a message; restored it to " + volume);
+            } catch (Throwable t) {
+                Ln.e("answer: could not restore the call volume a previous run silenced", t);
+            }
+            Paths.CALL_VOLUME_MARKER.delete();
+        }
         return true;
     }
 

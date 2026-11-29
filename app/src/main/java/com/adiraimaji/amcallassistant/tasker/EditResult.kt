@@ -28,6 +28,12 @@ object EditResult {
             putExtra(PluginContract.EXTRA_BUNDLE, bundleFor(config))
             putExtra(PluginContract.EXTRA_BLURB, config.blurb())
         }
+        // Always ask Tasker to wait briefly and advertise the variables a
+        // Query action can set. A host that does not support either ignores
+        // these extras; gating them on capability flags lost the values on
+        // hosts that do support variables but do not report the flag here.
+        TaskerResult.requestSync(result)
+        TaskerResult.relevant(result, com.adiraimaji.amcallassistant.contacts.ContactDatabase.RELEVANT)
         activity.setResult(Activity.RESULT_OK, result)
         activity.finish()
     }

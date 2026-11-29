@@ -174,7 +174,7 @@ SECTIONS = [
               ("look", "multitrack")),
              ("l4", "Each one light or dark, in Settings.", None)]),
     dict(key="end", min=3, phrases=[
-        ("end", "Free and open source, on F-Droid and GitHub.", None)]),
+        ("end", "Free and open source, on GitHub.", None)]),
 ]
 CHAPTERS = SECTIONS[1:-1]
 LINES = [(k, words) for s in SECTIONS for k, words, _ in s["phrases"]]
@@ -608,7 +608,7 @@ class Deck:
             for j, ln in enumerate(sv.wrap(CHAPTERS[sec]["caption"], self.f_cap, CAPTION_W)):
                 d.text((0, j * 48), ln, font=self.f_cap, fill=(222, 226, 231, 255))
         else:
-            d.text((0, 0), "On F-Droid and GitHub.", font=self.f_cap, fill=(222, 226, 231, 255))
+            d.text((0, 0), "On GitHub.", font=self.f_cap, fill=(222, 226, 231, 255))
             d.text((0, 52), "Music: “Futuristic” by JMHBM · CC BY 4.0",
                    font=self.f_small, fill=(170, 176, 184, 255))
         return np.asarray(layer, np.float32)
@@ -783,7 +783,7 @@ AM Call Assistant records both sides of your calls on Android: phone calls, and 
 
 {stamps}
 Get AM Call Assistant
-F-Droid: https://f-droid.org/packages/com.adiraimaji.amcallassistant/
+Releases: https://github.com/adiraimaji/AMCallAssistant/releases
 GitHub: https://github.com/adiraimaji/AMCallAssistant
 Website and manual: https://adiraimaji.github.io/AMCallAssistant/
 How to set it up: {setup_url}

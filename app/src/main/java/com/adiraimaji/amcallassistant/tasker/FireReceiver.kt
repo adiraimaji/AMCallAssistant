@@ -11,6 +11,7 @@ import com.adiraimaji.amcallassistant.answering.AnswerProfiles
 import com.adiraimaji.amcallassistant.answering.AnsweringMachine
 import com.adiraimaji.amcallassistant.answering.Greeting
 import com.adiraimaji.amcallassistant.calling.CallingGreetings
+import com.adiraimaji.amcallassistant.contacts.ContactDatabase
 import com.adiraimaji.amcallassistant.calling.CallingProfiles
 import com.adiraimaji.amcallassistant.calling.CallingMark
 import com.adiraimaji.amcallassistant.capture.CaptureDaemon
@@ -114,31 +115,83 @@ class FireReceiver : BroadcastReceiver() {
         return out
     }
 
+    /** The whole of the Query action: resolve the input with Tasker's
+     *  variables, look it up in our contact copy, and return its fields. */
+    internal fun queryVariables(context: Context, config: PluginContract.Config, intent: Intent): Bundle {
+        val passed = readVariables(intent)
+        val query = PluginContract.substitute(config.callNumber, passed)
+        val contact = ContactDatabase.lookup(context, query)
+        Log.i(TAG, "tasker: query [$query] found=${contact != null}")
+        return ContactDatabase.variablesBundle(contact)
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != PluginContract.ACTION_FIRE) return
         val app = context.applicationContext
         val bundle: Bundle = intent.getBundleExtra(PluginContract.EXTRA_BUNDLE) ?: return
         val config = PluginContract.Config.parse(bundle.getString(PluginContract.FIELD_CONFIG)) ?: return
+
+        // Query is small and must be over before Tasker starts the next
+        // action: a coroutine plus a completion intent raced the following
+        // action, so the variables were set too late (or not at all on a
+        // second run). Answer in onReceive, through both result extras and
+        // a completion intent if the host supplied one.
+        if (config.kind == PluginContract.KIND_QUERY) {
+            val vars = queryVariables(app, config, intent)
+            val extras = runCatching { getResultExtras(true) }.getOrNull() ?: Bundle()
+            TaskerResult.addVariables(extras, vars)
+            runCatching { setResultExtras(extras) }
+            if (TaskerResult.hasCompletion(intent)) {
+                TaskerResult.finish(app, intent, TaskerResult.OK, vars)
+            }
+            if (isOrderedBroadcast) runCatching { setResultCode(TaskerResult.OK) }
+            return
+        }
+
         val pending = goAsync()
+        val ordered = isOrderedBroadcast
+        // The completion intent is the host's promise to accept a later
+        // result. Capability flags are not always present on a fire intent,
+        // so asking about them here silently dropped the variables.
+        val completion = TaskerResult.hasCompletion(intent)
+        if (completion && ordered) setResultCode(TaskerResult.PENDING)
         work.launch {
+            var variables: Bundle? = null
             try {
-                when (config.kind) {
-                    PluginContract.KIND_MAIN -> main(app, config)
+                variables = when (config.kind) {
+                    PluginContract.KIND_MAIN -> {
+                        main(app, config)
+                        null
+                    }
                     PluginContract.KIND_ANSWER -> answerNow(app, config, intent)
                     PluginContract.KIND_CALL -> callNow(app, config, intent)
+                    else -> null
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "tasker: the action failed", e)
                 OneShot.clear()
             } finally {
-                pending.finish()
+                try {
+                    // Every action told Tasker PENDING must be finished, even
+                    // the ones with no variables. Leaving an answering action
+                    // pending made Tasker abandon it before the call was taken.
+                    if (completion) {
+                        TaskerResult.finish(app, intent, TaskerResult.OK, variables)
+                    } else if (ordered && variables != null) {
+                        // Also send them in the result for a host that
+                        // waits without a completion intent.
+                        TaskerResult.addVariables(getResultExtras(true), variables)
+                    }
+                } finally {
+                    pending.finish()
+                }
             }
         }
     }
 
     /** Calling Machine: place a call now, with this action's greeting and
      *  duration. Nothing in the app's own calling settings changes. */
-    private suspend fun callNow(context: Context, config: PluginContract.Config, intent: Intent) {
+    private suspend fun callNow(context: Context, config: PluginContract.Config, intent: Intent): Bundle? {
         var effective = config
         var profilePcm: ByteArray? = null
         var delayMs = 0L
@@ -147,12 +200,12 @@ class FireReceiver : BroadcastReceiver() {
             val profile = CallingProfiles.get(context, id)
             if (profile == null) {
                 Log.w(TAG, "tasker: calling machine profile $id no longer exists")
-                return
+                return null
             }
             if (profile.whenMode == "date") {
                 // An absolute time means nothing when an action runs later.
                 Log.w(TAG, "tasker: a picked date and time is not supported by the action")
-                return
+                return null
             }
             delayMs = when (profile.whenMode) {
                 "minutes" -> (profile.delayAmount.toLongOrNull() ?: 0L) * 60_000L
@@ -178,7 +231,7 @@ class FireReceiver : BroadcastReceiver() {
         val number = PluginContract.substitute(effective.callNumber, variables)
         if (number.isBlank()) {
             Log.w(TAG, "tasker: calling machine had no number")
-            return
+            return null
         }
         val text = PluginContract.substitute(effective.greetingText, variables)
         val audio = PluginContract.substitute(effective.audioPath, variables)
@@ -191,7 +244,7 @@ class FireReceiver : BroadcastReceiver() {
         if (pcm == null || pcm.isEmpty()) {
             CallingGreetings.end()
             Log.w(TAG, "tasker: calling machine had no greeting for $number")
-            return
+            return null
         }
         CaptureDaemon.uploadGreeting(context, pcm)
         val seconds = when (effective.callDuration) {
@@ -207,6 +260,7 @@ class FireReceiver : BroadcastReceiver() {
         // Put the app's answering greeting back on the recorder afterwards,
         // unless a newer call has armed a greeting of its own by then.
         CallingGreetings.scheduleRestore(context, seconds)
+        return null
     }
 
     private suspend fun main(context: Context, config: PluginContract.Config) {
@@ -220,7 +274,7 @@ class FireReceiver : BroadcastReceiver() {
 
     /** Answer the ringing call now, with the config's values, once. Nothing
      *  here writes the app's answering settings. */
-    private suspend fun answerNow(context: Context, config: PluginContract.Config, intent: Intent) {
+    private suspend fun answerNow(context: Context, config: PluginContract.Config, intent: Intent): Bundle? {
         // A second fire supersedes the first: clear any earlier one-shot.
         OneShot.clear()
 
@@ -231,7 +285,7 @@ class FireReceiver : BroadcastReceiver() {
             val profile = AnswerProfiles.get(context, id)
             if (profile == null) {
                 Log.w(TAG, "tasker: answering machine profile $id no longer exists")
-                return
+                return null
             }
             profilePcm = AnswerGreetings.pcm(context, profile.id)
             effective = config.copy(
@@ -289,7 +343,7 @@ class FireReceiver : BroadcastReceiver() {
         if (state == null || state == "GO none") {
             // No recorder, or no call: nothing to revert, leave no override.
             clearOneShot(context)
-            return
+            return null
         }
 
         // Watch for the call ending, then put the daemon back on the real
@@ -302,5 +356,6 @@ class FireReceiver : BroadcastReceiver() {
             }
             if (OneShot.isActive()) clearOneShot(context)
         }
+        return null
     }
 }

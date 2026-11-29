@@ -23,6 +23,10 @@ final class Paths {
      *  the middle of a message gives the microphone back. */
     static final File MUTE_MARKER = new File("/data/local/tmp/amcallassistant-muted");
 
+    /** Holds the voice-call stream volume from before a machine silenced it,
+     *  so a restart in the middle of a message can put it back. */
+    static final File CALL_VOLUME_MARKER = new File("/data/local/tmp/amcallassistant-call-volume");
+
     static final File REPORT_FILE = new File(REC_DIR, "amcallassistant-lastcall.txt");
 
     /** Android's pairing timeout as it was before this process turned it

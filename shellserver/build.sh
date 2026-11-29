@@ -11,7 +11,7 @@
 # framework's hidden parts are reached by reflection or through the stubs
 # compiled with it (src/android/...), and :daemon-lint checks each call
 # against Android 12 (shellserver/lint). It stays pinned because the jar's
-# bytes depend on it - constants are compiled in from it - and F-Droid's
+# bytes depend on it - constants are compiled in from it - and the release builder's
 # rebuild must make the same bytes. (Until 1.2 this said it had to match the
 # device; it never did.)
 set -euo pipefail
@@ -25,8 +25,8 @@ BUILD_TOOLS="${BUILD_TOOLS:-36.0.0}"
 # --release 17 fixes the class-file level, not the bytes: measured on 0.3, JDK
 # 17 and JDK 21 turned these same sources into dex files 264 bytes apart. So
 # every machine that builds a release has to compile with the same major, or
-# the APK cannot be reproduced and F-Droid cannot publish the one signed here.
-# 21 is what F-Droid's build server runs (Debian trixie, default-jdk), so 21
+# the APK cannot be reproduced and the release listing cannot publish the one signed here.
+# 21 is what the release builder's build server runs (Debian trixie, default-jdk), so 21
 # is what CI installs and what this script insists on. When that moves, move
 # all three together. AMCA_JAVA_HOME points at a JDK explicitly; otherwise
 # JAVA_HOME, then whatever javac is on the PATH.
@@ -54,7 +54,7 @@ for candidate in "${AMCA_JAVA_HOME:+$AMCA_JAVA_HOME/bin/javac}" \
 done
 [ -n "$JAVAC" ] || {
     echo "no javac $JDK_MAJOR found. The daemon must be compiled by JDK $JDK_MAJOR - the" >&2
-    echo "same major F-Droid and CI use - or the APK is not reproducible. Install one and" >&2
+    echo "same major the release listing and CI use - or the APK is not reproducible. Install one and" >&2
     echo "point AMCA_JAVA_HOME or JAVA_HOME at it." >&2
     exit 1
 }
@@ -89,7 +89,7 @@ echo "javac: $JAVAC ($("$JAVAC" --version))"
 # the classes.dex entry with the epoch, so the same classes give the same bytes
 # every time. The `zip` step this replaced stamped in the build's wall-clock
 # time, which made every APK differ in this one asset and would have failed
-# F-Droid's reproducible-build check for no reason a person would ever find.
+# the release builder's reproducible-build check for no reason a person would ever find.
 echo "dexing with build-tools $BUILD_TOOLS"
 find "$OUT/classes" -name '*.class' > "$OUT/classes.txt"
 "$D8" --lib "$ANDROID_JAR" --min-api 31 --output "$JAR" @"$OUT/classes.txt"

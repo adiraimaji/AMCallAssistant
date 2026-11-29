@@ -3,6 +3,7 @@ package com.adiraimaji.amcallassistant.ui
 import android.net.Uri
 
 import android.app.StatusBarManager
+import android.content.Intent
 import android.content.ComponentName
 import android.content.Context
 import android.graphics.drawable.Icon
@@ -57,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.adiraimaji.amcallassistant.R
 import com.adiraimaji.amcallassistant.calls.CallRules
+import com.adiraimaji.amcallassistant.contacts.ContactDatabaseActivity
 import com.adiraimaji.amcallassistant.playback.PlayThrough
 import com.adiraimaji.amcallassistant.recordings.FileNames
 import com.adiraimaji.amcallassistant.recordings.RecordingQuality
@@ -311,6 +313,17 @@ fun SettingsScreen(
                 )
             }
             row {
+                SwitchRow(
+                    title = "Silence callers during messages",
+                    summary = "Turns the call sound off while the answering or calling " +
+                        "machine holds the call, then puts the volume back. Your greeting " +
+                        "still reaches the caller, and their voice is still recorded.",
+                    icon = SettingsIcons.Hidden,
+                    checked = state.silenceMachineCalls,
+                    onCheckedChange = vm::setSilenceMachineCalls,
+                )
+            }
+            row {
                 SettingsRow(
                     title = "Calling Machine",
                     summary = "Schedule calls with their own greetings and durations",
@@ -511,6 +524,18 @@ fun SettingsScreen(
                     summary = modeSummary(state),
                     icon = SettingsIcons.Link,
                     onClick = { haptics.tap(); dialog = SettingsDialog.MODE },
+                )
+            }
+        }
+
+        SettingsGroup("Contacts") {
+            row {
+                SettingsRow(
+                    title = "Contact database",
+                    summary = "Your own nicknames and details for each contact, used as " +
+                        "%amca_ variables by Tasker actions. The phone's contacts are never changed.",
+                    icon = Icons.Filled.Person,
+                    onClick = { context.startActivity(Intent(context, ContactDatabaseActivity::class.java)) },
                 )
             }
         }

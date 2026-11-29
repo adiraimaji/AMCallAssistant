@@ -52,6 +52,8 @@ internal fun TaskerGreetingEditor(
     recorded: Boolean,
     recordSeconds: Double?,
     onPlay: () -> Unit,
+    /** A preview is playing: the button stops it instead. */
+    playing: Boolean = false,
     voiceSummary: String,
     onPickVoice: () -> Unit,
     busy: Boolean,
@@ -89,8 +91,8 @@ internal fun TaskerGreetingEditor(
                     PluginContract.GREETING_RECORD -> recorded
                     else -> false
                 }
-                TextButton(onClick = onPlay, enabled = playEnabled) {
-                    Text("Play greeting", maxLines = 1)
+                TextButton(onClick = onPlay, enabled = playing || playEnabled) {
+                    Text(if (playing) "Stop greeting" else "Play greeting", maxLines = 1)
                 }
             }
         }

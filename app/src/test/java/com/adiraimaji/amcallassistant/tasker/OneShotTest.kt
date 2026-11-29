@@ -59,9 +59,9 @@ class OneShotTest {
         AnsweringMachine.setEnabled(context, false)
         OneShot.start(OneShot.Values(true, 5, false, 30, byteArrayOf(1, 2), 0L))
         // On with a greeting supplied by this one call; longest from the config.
-        assertEquals("1,30,music", AnsweringMachine.wire(context))
+        assertEquals("1,30,music,1", AnsweringMachine.wire(context))
         OneShot.clear()
         // Back to the app's real off value.
-        assertEquals("0,60,music", AnsweringMachine.wire(context))
+        assertEquals("0,60,music,1", AnsweringMachine.wire(context))
     }
 }

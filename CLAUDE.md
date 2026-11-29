@@ -59,7 +59,7 @@ Wireless debugging and starts a recorder that runs as the shell user
 
 - `docs/*.html`, `docs/SETUP.md`, `docs/amcallassistant.css`, `docs/amcallassistant.js`, `docs/fonts/`: from
   `tools/build_site.py`.
-- `docs/screenshots/` and the F-Droid screenshots: `tools/shoot.py`, on the
+- `docs/screenshots/` and the release-listing screenshots: `tools/shoot.py`, on the
   phone, with the debug build's invented people.
 
 ## When a feature lands - every place that describes it
@@ -84,7 +84,7 @@ They must all say the same thing; a feature is not done until they do.
 - Screenshots: screen tests for the new screens; the demo data
   (`app/src/debug/.../DemoRecordings.kt`) so the feature shows; `SCREENS` in
   `build_site.py` and `LISTING_ORDER` in `tools/shoot.py` for a new screen
-  (F-Droid keeps every file name it is given: never drop or rename one, a new
+  (the listing keeps every file name it is given: never drop or rename one, a new
   shot gets a name that sorts last); then `tools/shoot.py`.
 - An emulator check in `tools/emulator_checks.py` for what can be simulated.
 

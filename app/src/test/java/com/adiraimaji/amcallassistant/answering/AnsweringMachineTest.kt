@@ -63,9 +63,10 @@ class AnsweringMachineTest {
     }
 
     @Test fun theRecorderReadsTheWire() {
-        assertEquals("1,60,music", AnsweringMachine.wire(on = true, longest = 60, route = "music"))
-        assertEquals("0,120,screening", AnsweringMachine.wire(on = false, longest = 120, route = "screening"))
+        assertEquals("1,60,music,1", AnsweringMachine.wire(on = true, longest = 60, route = "music"))
+        assertEquals("0,120,screening,1", AnsweringMachine.wire(on = false, longest = 120, route = "screening"))
+        assertEquals("1,60,music,0", AnsweringMachine.wire(on = true, longest = 60, route = "music", silence = false))
         // No limit is 0, as the recorder's AnswerSettings reads it.
-        assertEquals("1,0,music", AnsweringMachine.wire(on = true, longest = AnsweringMachine.NO_LIMIT, route = "music"))
+        assertEquals("1,0,music,1", AnsweringMachine.wire(on = true, longest = AnsweringMachine.NO_LIMIT, route = "music"))
     }
 }

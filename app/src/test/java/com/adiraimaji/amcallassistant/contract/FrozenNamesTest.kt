@@ -139,6 +139,7 @@ class FrozenNamesTest {
             ".MainActivity",
             ".calling.CallingAlarmReceiver",
             ".calling.CallingProfilesActivity",
+            ".contacts.ContactDatabaseActivity",
             ".RecordPromptActivity",
             ".TurnOffQuestionActivity",
             ".capture.AfterCallReceiver",
@@ -154,6 +155,7 @@ class FrozenNamesTest {
             ".tasker.CallingEditActivity",
             ".tasker.FireReceiver",
             ".tasker.MainEditActivity",
+            ".tasker.QueryEditActivity",
             ".recordings.RecordingsFileProvider",
             "rikka.shizuku.ShizukuProvider",
         )

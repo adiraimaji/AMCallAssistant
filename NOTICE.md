@@ -103,14 +103,6 @@ its font (`tools/build_site.py` copies both).
 - **Space Grotesk** (`space_grotesk.ttf`, Multitrack): Copyright 2020 The
   Space Grotesk Project Authors. <https://github.com/floriankarsten/space-grotesk>
 
-## F-Droid logo - the website only
-
-`docs/fdroid-logo.svg`, on the website's "Get it on F-Droid" button, is
-F-Droid's own logo, unmodified. Copyright 2012 William Theaker, 2013 Robert
-Martinez, 2015 Andrew Nayenko. Dual licensed CC-BY-SA 3.0 Unported **OR**
-GPL-3.0-or-later; used here under **CC-BY-SA 3.0**. It is not part of the app.
-<https://gitlab.com/fdroid/artwork>
-
 ## Material icons - the website only
 
 The icons beside the website's reasons and privacy points are Google's Material

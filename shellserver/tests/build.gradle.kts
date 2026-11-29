@@ -63,7 +63,7 @@ dependencies {
 // This compiles every file in ../src against the same android.jar as
 // shellserver/build.sh, into build/errorprone, and throws the classes away.
 // The jar in the APK is still built by build.sh alone, so its bytes - which
-// F-Droid's reproducible build compares - cannot change. Run it with
+// the release builder's reproducible build compares - cannot change. Run it with
 // ./gradlew :daemon-tests:errorProne; CI does on every build.
 //
 // NullAway rides along: in com.adiraimaji.amcallassistant.shell, what may be null is

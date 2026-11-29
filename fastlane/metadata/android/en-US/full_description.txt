@@ -10,9 +10,11 @@ A short ADB session grants WRITE_SECURE_SETTINGS, allow-lists a notification lis
 
 <b>Three looks</b>: Memo, Deck, Multitrack - light, dark or as the phone.
 
-<b>Tasker</b>: three Plugin &gt; AM Call Assistant actions - Toggle, Answering Machine and Calling Machine. Number fields offer your contacts in a dropdown: type to filter, tap to fill. App defaults and Revert.
+<b>Tasker</b>: four Plugin &gt; AM Call Assistant actions - Toggle, Answering Machine, Calling Machine and Query. Query takes a number or name and sets %amca_ variables for later actions. Number fields offer your contacts in a dropdown: type to filter, tap to fill. App defaults and Revert.
 
-<b>Answering machine</b>, off until enabled: plays your recorded, typed or audio-file greeting with the microphone muted and keeps the caller's message. Experimental; Diagnostics has a self-test.
+<b>Contact database</b>: Settings &gt; Contacts keeps its own SQLite copy of your contacts, shown in a recycler view. Add a nickname, notes, email, birthday or relationship to each one and update from the phone whenever you like: your own values survive, changed contacts are updated, removed ones are deleted, and the phone's contacts are never touched. The Query action looks up a contact by name or number and passes those fields to the task as %amca_ variables.
+
+<b>Answering machine</b>, off until enabled: plays your recorded, typed or audio-file greeting with the microphone muted and keeps the caller's message. The Play greeting button becomes Stop greeting while a preview plays. Settings &gt; Silence callers during messages is on by default: the phone's call sound is muted while a machine holds the call, then put back. Experimental; Diagnostics has a self-test.
 
 <b>Calling Machine</b>: profiles place calls at a chosen time or from Tasker and play that profile's greeting.
 

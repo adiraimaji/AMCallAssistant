@@ -4,8 +4,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The F-Droid listing within the lengths F-Droid keeps: what is past them is
- * cut, without a word, by fdroidserver as it reads the metadata - the title
+ * The the release listing listing within the lengths the release listing keeps: what is past them is
+ * cut, without a word, by the listing server as it reads the metadata - the title
  * at 50 characters, the summary at 80, the description at 4000, each
  * version's changes at 500 (CLAUDE.md). The description sat at 3996 and the
  * changelog at 499 while 1.2 was written, each edit a trade, and nothing

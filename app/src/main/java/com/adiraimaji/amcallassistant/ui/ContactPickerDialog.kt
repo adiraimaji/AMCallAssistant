@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.adiraimaji.amcallassistant.calls.CallLogLookup
+import com.adiraimaji.amcallassistant.contacts.PhoneNumbers
 
 /** One phone row, not one contact: a contact with two numbers appears twice. */
 data class ContactChoice(
@@ -46,7 +47,7 @@ data class ContactChoice(
 internal fun matchingContacts(choices: List<ContactChoice>, query: String): List<ContactChoice> {
     val q = query.trim()
     if (q.isEmpty()) return choices
-    return choices.filter { it.name.contains(q, true) || it.number.contains(q, true) }
+    return choices.filter { it.name.contains(q, true) || PhoneNumbers.containsDigits(it.number, q) }
 }
 
 internal fun loadContacts(context: Context): List<ContactChoice> {

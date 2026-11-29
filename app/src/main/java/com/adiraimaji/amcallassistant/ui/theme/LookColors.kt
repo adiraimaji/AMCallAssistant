@@ -243,7 +243,7 @@ fun multitrackColors(): MultitrackColors = if (LocalDark.current) MultitrackDark
  * all under the SIL Open Font License - its text travels in the APK, in
  * assets/licenses, as the licence asks (see NOTICE.md). Bundled rather than
  * fetched: Android's downloadable fonts come from Google Play services, which
- * not every phone F-Droid serves has.
+ * not every phone the release listing serves has.
  *
  * Three are variable fonts, one file for every weight: each weight used here
  * names its point on the weight axis.

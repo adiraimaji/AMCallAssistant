@@ -615,20 +615,27 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
                             else -> false
                         }
                         TextButton(onClick = {
-                            when (greetingKind) {
-                                "record" -> AnswerGreetings.togglePreview(context, draft.id)
-                                "file" -> scope.launch {
-                                    GreetingMaker.fromAudio(context, audioPath)?.let(Greeting::preview)
+                            if (ag.playing) {
+                                AnswerGreetings.stopPreview()
+                            } else {
+                                when (greetingKind) {
+                                    "record" -> AnswerGreetings.togglePreview(context, draft.id)
+                                    "file" -> scope.launch {
+                                        GreetingMaker.fromAudio(context, audioPath)
+                                            ?.let(AnswerGreetings::preview)
+                                    }
+                                    "text" -> scope.launch {
+                                        GreetingMaker.make(
+                                            context, greetingText.trim(),
+                                            ttsVoiceId ?: a.ttsVoices.firstOrNull()?.id,
+                                        )?.let(AnswerGreetings::preview)
+                                    }
+                                    else -> Unit
                                 }
-                                "text" -> scope.launch {
-                                    GreetingMaker.make(
-                                        context, greetingText.trim(),
-                                        ttsVoiceId ?: a.ttsVoices.firstOrNull()?.id,
-                                    )?.let(Greeting::preview)
-                                }
-                                else -> Unit
                             }
-                        }, enabled = canPlay) { Text("Play greeting", maxLines = 1) }
+                        }, enabled = ag.playing || canPlay) {
+                            Text(if (ag.playing) "Stop greeting" else "Play greeting", maxLines = 1)
+                        }
                     }
                 }
                 row {

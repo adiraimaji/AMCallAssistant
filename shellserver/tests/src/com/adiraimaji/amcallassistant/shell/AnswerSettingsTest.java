@@ -16,7 +16,10 @@ public class AnswerSettingsTest {
         assertTrue(s.on);
         assertEquals(60, s.maxMessageSeconds);
         assertEquals("music", s.route);
-        assertEquals("1,60,music", s.wire());
+        assertEquals("1,60,music,1", s.wire());
+        assertTrue("the default is to silence the caller", s.silenceCaller);
+        assertFalse(AnswerSettings.parse("1,60,music,0").silenceCaller);
+        assertEquals("1,60,music,0", AnswerSettings.parse("1,60,music,0").wire());
         assertFalse(AnswerSettings.parse("0,120,screening").on);
         assertEquals("screening", AnswerSettings.parse("1,30,screening").route);
     }
@@ -26,7 +29,7 @@ public class AnswerSettingsTest {
         AnswerSettings s = AnswerSettings.parse("1,0,music");
         assertTrue(s.on);
         assertEquals(AnswerSettings.NO_LIMIT, s.maxMessageSeconds);
-        assertEquals("1,0,music", s.wire());
+        assertEquals("1,0,music,1", s.wire());
     }
 
     @Test

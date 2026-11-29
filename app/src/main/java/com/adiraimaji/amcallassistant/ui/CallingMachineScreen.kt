@@ -614,17 +614,25 @@ internal fun CallingMachineScreen(vm: MainViewModel) {
                             else -> false
                         }
                         TextButton(onClick = {
-                            when (greetingKind) {
-                                "record" -> CallingGreetings.togglePreview(context, draft.id)
-                                "file" -> scope.launch {
-                                    GreetingMaker.fromAudio(context, draft.audioPath)?.let(Greeting::preview)
+                            if (cg.playing) {
+                                CallingGreetings.stopPreview()
+                            } else {
+                                when (greetingKind) {
+                                    "record" -> CallingGreetings.togglePreview(context, draft.id)
+                                    "file" -> scope.launch {
+                                        GreetingMaker.fromAudio(context, draft.audioPath)
+                                            ?.let(CallingGreetings::preview)
+                                    }
+                                    "text" -> scope.launch {
+                                        GreetingMaker.make(context, draft.text, draft.voiceId)
+                                            ?.let(CallingGreetings::preview)
+                                    }
+                                    else -> Unit
                                 }
-                                "text" -> scope.launch {
-                                    GreetingMaker.make(context, draft.text, draft.voiceId)?.let(Greeting::preview)
-                                }
-                                else -> Unit
                             }
-                        }, enabled = canPlay) { Text("Play greeting", maxLines = 1) }
+                        }, enabled = cg.playing || canPlay) {
+                            Text(if (cg.playing) "Stop greeting" else "Play greeting", maxLines = 1)
+                        }
                     }
                 }
                 row {

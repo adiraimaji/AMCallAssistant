@@ -144,6 +144,29 @@ public class AnswerMachineTest {
             return muted;
         }
 
+        int silenced;
+        int restored;
+        int quieted;
+        int unquieted;
+
+        @Override
+        public void quietCall(boolean on) {
+            if (on) {
+                quieted++;
+            } else {
+                unquieted++;
+            }
+        }
+
+        @Override
+        public void silenceCall(boolean on) {
+            if (on) {
+                silenced++;
+            } else {
+                restored++;
+            }
+        }
+
         @Override
         public void playGreeting(boolean checkTone, int path) {
             did.add(checkTone ? "greeting with check tone" : "greeting");
@@ -233,6 +256,9 @@ public class AnswerMachineTest {
         assertDid("answer", "mute", "greeting", "message started");
         assertEquals(AnswerMachine.State.GREETING, machine.state());
         assertTrue(world.muted);
+        assertEquals("the caller is quiet from the moment the call is answered", 1, world.quieted);
+        // Not yet: the level is only dropped after the beep.
+        assertEquals(0, world.silenced);
     }
 
     @Test
@@ -583,6 +609,7 @@ public class AnswerMachineTest {
         speak(1_500L);
         world.advance(1_000L);
         machine.talk();
+        assertEquals("taking the call gives the sound back", 1, world.restored);
         AnswerMachine.Outcome part = machine.messageSoFar();
         assertTrue(part.isMessage());
         assertEquals(spoke - AnswerMachine.PRE_ROLL_MS, part.messageStart());
@@ -657,6 +684,7 @@ public class AnswerMachineTest {
         world.advance(6_000L);
         machine.greetingDone();
         long beep = world.now;
+        assertEquals("the caller is silent once the beep has played", 1, world.silenced);
         world.advance(2_000L);
         machine.level(AnswerMachine.SOUND_RMS * 2, 20L);
         long spoke = world.now;
@@ -665,6 +693,8 @@ public class AnswerMachineTest {
         assertNotNull(outcome);
         assertTrue(world.did.contains("unmute"));
         assertFalse(world.muted);
+        assertEquals("the volume must be given back when the call ends", 1, world.restored);
+        assertEquals("the mute flag must be given back too", 1, world.unquieted);
         assertEquals(beep, outcome.beepEndedAt);
         assertEquals(spoke, outcome.firstSoundAt);
         // Spoke after the beep: the message starts at the beep.

@@ -166,6 +166,9 @@ data class UiState(
     val usingDefaultFolder: Boolean = true,
     /** True when every call is recorded without asking. */
     val automatic: Boolean = true,
+    /** Whether the answering and calling machines silence the caller while
+     *  they hold a call. On by default. */
+    val silenceMachineCalls: Boolean = true,
     /** Whether the user chose to hide Android's debugging notification. */
     val debugNotificationHidden: Boolean = false,
     /** Whether a notification with Play, Share and Delete follows each call. */

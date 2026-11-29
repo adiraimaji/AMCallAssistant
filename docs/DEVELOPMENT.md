@@ -41,8 +41,8 @@ the whole file.
 A third build, `shrunk`, is the debug build through R8 with the same rules,
 and it is what the emulator checks install. The script builds it first
 (`./gradlew :app:assembleShrunk`, which redoes only what changed), so a run
-never checks an APK older than the sources; CI builds it on each push to main
-and each pull request.
+never checks an APK older than the sources. Builds are run by hand on the
+developer's machine, not by a service on a push.
 Until 0.25.3 they installed debug, so nothing ever ran what R8 makes, and a
 library rule that let R8 remove a constructor WorkManager finds by reflection
 failed every one-time work in every release from 0.5 to 0.25.2 - each kick of
@@ -96,9 +96,9 @@ fetch them. Dependabot's Gradle pull requests fail their build until this is
 done on their branch: Dependabot does not write the file (dependabot-core
 issue 1996).
 
-The actions in `.github/workflows` are pinned to a commit, each with its tag
-beside it, as GitHub's hardening guide advises: a tag can be moved, a commit
-cannot. Dependabot proposes their updates, keeping both.
+The one workflow left, `.github/workflows/codeql.yml`, runs only when started
+from the Actions tab. Its action is pinned to a commit with its tag beside it,
+as GitHub's hardening guide advises: a tag can be moved, a commit cannot.
 
 ## Tests
 
@@ -601,12 +601,11 @@ A pre-push hook runs the tests and lint before anything leaves the machine:
 
 ## Checks beyond the tests
 
-CI runs the first four on each push to main and each pull request; each runs
-locally too.
+Each of these runs locally, before a push or whenever you ask for them.
 They exist because reviews kept finding bugs by chance that a tool finds every
-time. CI also makes the site again (`python3 tools/build_site.py`) and fails
-if `docs/` comes out other than committed, and the tests hold the release
-listing to its lengths (`ListingLimitsTest`).
+time. The pre-push hook also makes the site again (`python3 tools/build_site.py`)
+and fails if `docs/` comes out other than committed, and the tests hold the
+release listing to its lengths (`ListingLimitsTest`).
 
 - **Lint is a gate.** `./gradlew lint`: every warning is an error, and there
   is no baseline - the 121 found when the gate went in were fixed (80 of them
@@ -670,10 +669,10 @@ listing to its lengths (`ListingLimitsTest`).
   reason: coroutines' `AndroidDispatcherFactory`, which R8 makes with a direct
   `new`.
 - **CodeQL.** `.github/workflows/codeql.yml`: GitHub's code scanning with the
-  security-and-quality queries, on pushes to `main`, pull requests and weekly.
+  security-and-quality queries, run from the Actions tab when you want it.
   Findings go to the Security tab.
 - **The app's pure code, alone.** `./gradlew :pure-tests:test`, part of
-  `./gradlew test` and so of CI, compiles the app's files listed in
+  `./gradlew test`, compiles the app's files listed in
   `app/pure-tests/build.gradle.kts` - those that use nothing of Android -
   with no `android.jar`, and runs their tests there. A listed file that
   reaches Android, or an app class that does, fails to compile: in the app's
@@ -727,48 +726,25 @@ byte-for-byte those of `main` (2026-10-25).
 
 ## Releases
 
-To release, bump the version in a pull request and merge it. Nobody types a
-tag:
+Nothing is built or published by a push. You build and release by hand:
 
-    # gradle.properties: amVersionName=0.9, amVersionCode=900
-    # fastlane/metadata/android/en-US/changelogs/900.txt: what changed
-    # ...merged to main as a PR, like everything else; main takes no direct push
+1. Bump `amVersionName` and `amVersionCode` in `gradle.properties` and add the
+   changelog at `fastlane/metadata/android/en-US/changelogs/<code>.txt`.
+2. Run the tests and the build locally, then build the signed APK:
+
+       ./gradlew test lint assembleRelease
+       # AMCA_KEYSTORE, AMCA_KEYSTORE_PASSWORD, AMCA_KEY_ALIAS and
+       # AMCA_KEY_PASSWORD must point at the project key.
+
+   With no keystore the release APK is left unsigned rather than signed with
+   the debug key.
+3. Create the release on GitHub's Releases page and upload
+   `AM-Call-Assistant.apk` as `AM-Call-Assistant.apk`, the fixed name the in-app
+   updater downloads. Paste the changelog as the release notes.
 
 The version lives in `gradle.properties` and nowhere else, because that is
-where the release's own update checker reads it at each tag. When a merge to main
-changes that file to a version not yet released, the release workflow:
-
-- refuses a `versionCode` that is not `MAJOR*10000 + MINOR*100 + PATCH`;
-- refuses a release with no changelog;
-- waits, up to an hour, for the build workflow's run on that same commit, and
-  refuses unless it passed - every test, Error Prone and lint (`checked`);
-  main's runs are never cancelled by a later merge, so that run is there to
-  wait for;
-- builds a release APK signed with the project key held in repository secrets;
-- refuses to publish anything `apksigner` cannot verify, or signed by any
-  other key than the one whose SHA-256 the README and the site publish;
-- tags that same merge commit and attaches `amcallassistant-0.9.apk` to the release.
-
-The release's own update checker reads `gradle.properties` at each new tag and
-uses the changelog in `fastlane/metadata/android/en-US/changelogs/`. The APK has
-to stay on the releases page for the updater to hand it to Android.
-
-The tag has to point at a commit **on main**, because that commit is what the
-release build uses and what the APK's own version-control stamp names. Tags used to
-be pushed by hand, and that went wrong twice:
-
-- One went up with a push of main that was refused, so it pointed at a commit
-  nothing else could see.
-- One was pushed before the bump's pull request had merged, so it pointed at
-  the previous version.
-
-A tag made from main's own merge can be neither.
-
-A tag pushed by hand still builds, for a re-run or an emergency. It is refused
-unless it is on main and `gradle.properties` at its commit says the same
-version. A tag pushed too early, whose commit says an older version, does not
-block the release: the merge that brings that version moves the tag onto
-itself and says so in a warning.
+where the app's update checker reads it. The APK has to stay on the releases
+page for the updater to hand it to Android.
 
 The signing key is the thing that makes an upgrade possible: an APK signed with
 a different certificate cannot install over an earlier one, whatever its version

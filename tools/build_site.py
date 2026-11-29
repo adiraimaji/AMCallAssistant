@@ -1621,7 +1621,7 @@ SETUP = [
           "the one before it. If you would rather check what you downloaded than "
           "trust it, `apksigner verify --print-certs` on the file should report "
           "SHA-256 `50aeab3630f0198ea3845db51413b1ad29582f78240fa2df6fe55ba8537afdf8`, "
-          "the same digest the release workflow prints in its log on every run."),
+          "the same digest the developer publishes with the release."),
 
     ("h2", "Step 1 — Open AM Call Assistant and allow notifications"),
     ("ol", [

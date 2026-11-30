@@ -162,6 +162,12 @@ internal class SettingsActions(
         state.update { it.copy(afterCallNotice = on) }
     }
 
+    /** Explicit ADB-over-Wi-Fi port; 0 goes back to Auto. */
+    fun setAdbPort(port: Int) {
+        com.adiraimaji.amcallassistant.adb.AdbPort.set(app, port)
+        state.update { it.copy(adbPort = port) }
+    }
+
     /** Silence the caller on the phone while an answering or calling machine
      *  holds the call. On by default; the recorder is told at once. */
     fun setSilenceMachineCalls(on: Boolean) {

@@ -27,6 +27,7 @@ class SetupStepTest {
         var connected: Boolean = false,
         var connectSucceeds: Boolean = false,
         var wirelessDebugging: Boolean = false,
+        var adbPortAvailable: Boolean = false,
         var developerOptions: Boolean = true,
         var paired: Boolean = false,
         var method: String = Setup.METHOD_NATIVE,
@@ -49,6 +50,7 @@ class SetupStepTest {
         override fun adbConnected() = connected
         override suspend fun connect() { connectAttempts++; if (connectSucceeds) connected = true }
         override fun wirelessDebuggingOn() = wirelessDebugging
+        override fun adbPortAvailable() = adbPortAvailable
         override fun developerOptionsOn() = developerOptions
         override fun hasPaired() = paired
         override fun setupMethod() = method
@@ -211,6 +213,13 @@ class SetupStepTest {
         assertEquals(SetupStep.NEEDS_CONNECTION, stepOf(world))
         assertEquals(1, world.connectAttempts)
         assertEquals(SetupStep.NEEDS_PAIRING, stepOf(World(wirelessDebugging = true, paired = false)))
+    }
+
+    @Test fun aPinnedPortIsTriedWithWirelessDebuggingOff() {
+        val world = World(adbPortAvailable = true, connectSucceeds = true)
+        assertEquals(SetupStep.FINISHING, stepOf(world))
+        assertEquals(1, world.connectAttempts)
+        assertEquals(SetupStep.NEEDS_PAIRING, stepOf(World(adbPortAvailable = true, connectSucceeds = false)))
     }
 
     @Test fun aConnectThatLandsFinishesSetup() {

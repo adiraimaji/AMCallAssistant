@@ -740,7 +740,7 @@ Nothing is built or published by a push. You build and release by hand:
    the debug key.
 3. Create the release on GitHub's Releases page and upload
    `AM-Call-Assistant.apk` as `AM-Call-Assistant.apk`, the fixed name the in-app
-   updater downloads. Paste the changelog as the release notes.
+   updater downloads. Paste `releasenote.md` — the note for this release only — as the release notes; the short `changelogs/<code>.txt` is what the store shows.
 
 The version lives in `gradle.properties` and nowhere else, because that is
 where the app's update checker reads it. The APK has to stay on the releases

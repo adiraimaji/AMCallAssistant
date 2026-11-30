@@ -467,6 +467,16 @@ over Wireless debugging; after that the recorder can be started over
 (`get_prop(appdomain, adbd_config_prop)`), which is how AM Call Assistant knows the port
 will be there while `adbd` is stopped and nothing can answer on it.
 
+1.4 adds one more candidate to that choice. `AdbPort.candidates()` tries, in
+order and without duplicates: an explicit port set in Settings, then
+`service.adb.tcp.port`, then the mDNS-advertised Wireless debugging port, then
+5555. Every candidate is a `127.0.0.1` connect. The explicit port is also
+offered on first-run setup's pairing and connection cards, for the phone whose
+property cannot be read; saving it tries it at once. A successful connection
+skips pairing, but a port only finds adbd — it cannot grant trust to this
+install's key. Shizuku's branch ends before this whole path, so no ADB port is
+read, tried or shown there.
+
 Measured on the Honor (MagicOS 11, Android 17), 2026-10-28, off the cable:
 
 - With the port open and Wi-Fi off, *Turn all debugging off* from the tile

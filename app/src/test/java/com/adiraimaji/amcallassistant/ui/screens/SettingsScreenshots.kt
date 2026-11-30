@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.performScrollTo
 import com.adiraimaji.amcallassistant.calls.CallRules.Contacts
 import com.adiraimaji.amcallassistant.recorder.OffMode
 import com.adiraimaji.amcallassistant.recordings.FileNames
+import com.adiraimaji.amcallassistant.setup.Setup
 import com.adiraimaji.amcallassistant.ui.AnswerUi
 import com.adiraimaji.amcallassistant.ui.AppScaffold
 import com.adiraimaji.amcallassistant.ui.Screen
@@ -55,6 +57,24 @@ class SettingsScreenshots : ScreenTest() {
     @Test fun withoutTheAskItsRowIsBelowTheScreen() {
         settings(Fixtures.ready().copy(autoStartLabel = "Auto-launch"))
         compose.onNodeWithText("Survive a restart").assertIsNotDisplayed()
+    }
+
+    // ADB is a native bootstrap. Shizuku has no port and no ADB session to
+    // report, so neither row should be on screen in that mode.
+
+    @Test fun adbPortIsOfferedOnTheNativeRoute() {
+        settings(Fixtures.ready())
+        compose.onNodeWithText("ADB over Wi-Fi port").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun adbRowsAreHiddenForShizuku() {
+        settings(Fixtures.ready().copy(setupMethod = Setup.METHOD_SHIZUKU))
+        check(compose.onAllNodes(hasText("ADB over Wi-Fi port")).fetchSemanticsNodes().isEmpty()) {
+            "the port row is still there under Shizuku"
+        }
+        check(compose.onAllNodes(hasText("ADB connection")).fetchSemanticsNodes().isEmpty()) {
+            "the ADB connection row is still there under Shizuku"
+        }
     }
 
     // Settings > Theme: the home screen in the look picked, drawn by its own

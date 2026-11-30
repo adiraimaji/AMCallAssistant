@@ -18,7 +18,7 @@ A short ADB session grants WRITE_SECURE_SETTINGS, allow-lists a notification lis
 
 <b>Calling Machine</b>: profiles place calls at a chosen time or from Tasker and play that profile's greeting.
 
-<b>Setup</b>: turn on Developer options, USB and Wireless debugging, then pair once. Fresh installs can pick Shizuku instead (installed, running, allowing the app; no pairing code). Settings &gt; Setup &gt; Mode of operation shows the mode and switches it, keeping recordings, permissions and pairing. Pairing survives reboots and Android's 7-day limit if you let it; the recorder restarts on Wi-Fi if the phone allows it.
+<b>Setup</b>: turn on Developer options, USB and Wireless debugging, then pair once. Fresh installs can pick Shizuku instead (installed, running, allowing the app; no pairing code). Settings &gt; Setup &gt; Mode of operation shows the mode and switches it, keeping recordings, permissions and pairing. Settings &gt; Setup &gt; ADB over Wi-Fi port can be set explicitly or left on Auto; Auto also reads service.adb.tcp.port, so an adbd started by Termux or adb tcpip is found and pairing is skipped. Pairing survives reboots and Android's 7-day limit if you let it; the recorder restarts on Wi-Fi if the phone allows it.
 
 <b>What stays on.</b> USB and Wireless debugging stay on while the app is on; a paired computer can connect on the same Wi-Fi. Start without Wi-Fi opens port 5555 until a reboot.
 

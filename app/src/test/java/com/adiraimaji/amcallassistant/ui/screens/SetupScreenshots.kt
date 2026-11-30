@@ -89,6 +89,22 @@ class SetupScreenshots : ScreenTest() {
         snap("setup-pairing-oneplus")
     }
 
+    /** The first-run escape hatch for an adbd another tool started on a
+     *  nonstandard port. Shizuku never reaches these cards. */
+    @Test fun customPortIsOfferedOnThePairingCard() {
+        val state = Fixtures.ready().copy(step = SetupStep.NEEDS_PAIRING)
+        show { AppScaffold(state, viewModel(state)) }
+        compose.onNodeWithText("ADB already running? Enter its port")
+            .performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun customPortIsOfferedOnTheConnectionCard() {
+        val state = Fixtures.ready().copy(step = SetupStep.NEEDS_CONNECTION)
+        show { AppScaffold(state, viewModel(state)) }
+        compose.onNodeWithText("ADB already running? Enter its port")
+            .performScrollTo().assertIsDisplayed()
+    }
+
     /** The grant refused, as #64's OnePlus refused it: its switch, and a way
      *  to Settings beside Try again. */
     private fun refusedCard(fontScale: Float = 1f) {

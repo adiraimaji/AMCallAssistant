@@ -15,7 +15,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -517,6 +521,46 @@ private fun DeveloperOptionsCard(state: UiState, vm: MainViewModel) {
     }
 }
 
+/**
+ * The custom-port escape hatch, on the native cards only. Shizuku's branch
+ * never reaches them, and the section stays closed until a person who already
+ * has adbd running looks for it. A port finds adbd; it cannot grant pairing.
+ */
+@Composable
+private fun CustomAdbPortSection(state: UiState, vm: MainViewModel) {
+    var showDialog by rememberSaveable { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        HorizontalDivider()
+        if (state.adbPort == 0) {
+            TextButton(onClick = { showDialog = true }) {
+                Text("ADB already running? Enter its port")
+            }
+        } else {
+            Text(
+                "Using ADB port ${state.adbPort}.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { showDialog = true }) { Text("Change") }
+                TextButton(onClick = { vm.setAdbPortFromSetup(0) }) { Text("Use Auto") }
+            }
+        }
+    }
+    if (showDialog) {
+        AdbPortDialog(
+            initialPort = state.adbPort,
+            confirmLabel = "Use this port",
+            intro = "Only if adbd is already running on this phone. Enter the port it " +
+                "listens on, or leave empty for Auto. AM Call Assistant only connects " +
+                "to 127.0.0.1. This finds adbd; it does not replace pairing if this " +
+                "phone has not trusted AM Call Assistant.",
+            onDismiss = { showDialog = false },
+            onSave = { port -> vm.setAdbPortFromSetup(port); showDialog = false },
+        )
+    }
+}
+
 @Composable
 private fun PairingCard(state: UiState, vm: MainViewModel) {
     val haptics = LocalHapticFeedback.current
@@ -656,6 +700,9 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
                     enabled = !state.busy,
                 ) { Text("Show the code field again") }
             }
+            if (state.setupMethod != Setup.METHOD_SHIZUKU) {
+                CustomAdbPortSection(state, vm)
+            }
         }
     }
 }
@@ -717,6 +764,9 @@ private fun ConnectionCard(state: UiState, vm: MainViewModel) {
                     onClick = { haptics.tap(); vm.reconnect() },
                     enabled = !state.busy,
                 ) { Text("Try again") }
+            }
+            if (state.setupMethod != Setup.METHOD_SHIZUKU) {
+                CustomAdbPortSection(state, vm)
             }
         }
     }

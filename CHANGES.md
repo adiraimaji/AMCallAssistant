@@ -11,7 +11,29 @@ upstream copyright and licence text are retained in [LICENSE](LICENSE), and the
 upstream notices are retained in [NOTICE.md](NOTICE.md). No part of the upstream
 licence has been removed.
 
-## 1.3 — changes in this release
+## 1.4 — changes in this release
+
+### Finding adbd on the phone
+
+- A new **Settings → Setup → ADB over Wi-Fi port** field accepts an explicit
+  port (1–65535), or stays empty for Auto.
+- `AdbPort.candidates()` tries, in order and without duplicates: the explicit
+  port, `service.adb.tcp.port` (set by `adb tcpip`, Termux or a fork), the
+  mDNS-discovered Wireless debugging port, then 5555. Connections are only to
+  `127.0.0.1`, so the port must be listening on the phone itself.
+- Setup now attempts a connection when a port is known **even if Wireless
+  debugging is reported off**, so an adbd already started by another tool is
+  found. A successful connection skips pairing; Settings → Setup shows the
+  live connection and the port it is on ("no pairing needed").
+- First-run setup offers the same port as a collapsed "ADB already running?
+  Enter its port" option on the pairing and connection cards, for a phone
+  whose `service.adb.tcp.port` cannot be read. Saving a port tries it at once;
+  leaving it empty returns to Auto.
+- The ADB connection and port rows are hidden when **Shizuku** is the setup
+  method: that route has no ADB port, no pairing and no ADB session to report.
+- Version bump: 1.3 (code 4) → **1.4 (code 5)**; changelog `5.txt`.
+
+## 1.3 — changes in that release
 
 ### Contact database
 

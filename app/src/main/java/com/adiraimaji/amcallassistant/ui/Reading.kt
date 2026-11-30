@@ -1,6 +1,7 @@
 package com.adiraimaji.amcallassistant.ui
 
 import android.app.Application
+import com.adiraimaji.amcallassistant.adb.AdbPort
 import com.adiraimaji.amcallassistant.adb.AdbTransport
 import com.adiraimaji.amcallassistant.calls.AfterCall
 import com.adiraimaji.amcallassistant.calls.CallHistory
@@ -82,6 +83,8 @@ internal fun <T> read(get: suspend (Application) -> T, put: UiState.(T) -> UiSta
  */
 internal fun asSaved(app: Application, state: UiState): UiState = state.copy(
     enabled = RecorderSwitch.isOn(app),
+    adbPort = AdbPort.custom(app),
+    adbPortConnected = AdbTransport.connectedPort,
     setupMethod = Setup.method(app),
     debuggingOff = DebugSwitchesOff.recorderGone(app),
     voipNames = VoipCallNotes.enabled(app),

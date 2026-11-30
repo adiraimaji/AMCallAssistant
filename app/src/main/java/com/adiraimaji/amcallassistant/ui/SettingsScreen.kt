@@ -103,6 +103,7 @@ fun SettingsScreen(
     val haptics = LocalHapticFeedback.current
     val context = LocalContext.current
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
+    var adbPortDialog by rememberSaveable { mutableStateOf(false) }
     // Read with the rest of the state, on IO (Reading): both mean resolving
     // a dozen activities through the package manager.
     val autoStart = state.autoStartLabel
@@ -237,6 +238,13 @@ fun SettingsScreen(
             onDismiss = { dialog = null },
         )
         null -> Unit
+    }
+    if (adbPortDialog) {
+        AdbPortDialog(
+            initialPort = state.adbPort,
+            onDismiss = { adbPortDialog = false },
+            onSave = { port -> vm.setAdbPort(port); adbPortDialog = false },
+        )
     }
 
     Column(modifier) {
@@ -525,6 +533,34 @@ fun SettingsScreen(
                     icon = SettingsIcons.Link,
                     onClick = { haptics.tap(); dialog = SettingsDialog.MODE },
                 )
+            }
+            // Both rows describe the native ADB bootstrap. Shizuku supplies
+            // its own shell session: no ADB port, no pairing, no session to
+            // report here. The Mode row above already says Shizuku is connected.
+            if (state.setupMethod != Setup.METHOD_SHIZUKU) {
+                row {
+                    SettingsRow(
+                        title = "ADB connection",
+                        summary = if (state.connected && state.adbPortConnected > 0) {
+                            "Connected on 127.0.0.1:${state.adbPortConnected} — no pairing needed"
+                        } else {
+                            "Not connected yet"
+                        },
+                        icon = SettingsIcons.Link,
+                    )
+                }
+                row {
+                    SettingsRow(
+                        title = "ADB over Wi-Fi port",
+                        summary = if (state.adbPort == 0) {
+                            "Auto — explicit port, system property, mDNS, then 5555"
+                        } else {
+                            "127.0.0.1:${state.adbPort}"
+                        },
+                        icon = Icons.Filled.Build,
+                        onClick = { haptics.tap(); adbPortDialog = true },
+                    )
+                }
             }
         }
 

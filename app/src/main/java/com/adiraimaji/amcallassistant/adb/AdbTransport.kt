@@ -3,6 +3,7 @@ package com.adiraimaji.amcallassistant.adb
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import com.adiraimaji.amcallassistant.recorder.StartWithoutWifi
 import io.github.muntashirakon.adb.AbsAdbConnectionManager
 import io.github.muntashirakon.adb.AdbStream
 import io.github.muntashirakon.adb.android.AdbMdns
@@ -175,10 +176,10 @@ object AdbTransport {
         }
 
     /**
-     * Find adbd without being told where it is, in the order that degrades
-     * best: mDNS first (correct whenever there is a network), then the fixed
-     * legacy port (correct whenever someone has pinned it, including with Wi-Fi
-     * off), and only then give up.
+     * Find adbd on this phone. An explicit port and the pinned
+     * `service.adb.tcp.port` are tried before the mDNS wait, so a Termux or
+     * `adb tcpip` setup connects without waiting for an advertisement that is
+     * not there. mDNS and the classic 5555 remain the fallbacks.
      */
     suspend fun autoConnect(context: Context, timeoutMs: Long = 5_000): Result<Unit> =
         withContext(Dispatchers.IO) {
@@ -192,34 +193,50 @@ object AdbTransport {
                 }
                 forgetShell()
 
-                val discovered = discoverPort(context, AdbMdns.SERVICE_TYPE_TLS_CONNECT, timeoutMs)
-                if (discovered != null) {
-                    Log.i(TAG, "autoConnect: mDNS found connect port $discovered")
+                val custom = AdbPort.custom(context)
+                val configured = StartWithoutWifi.configuredPort()
+                val tried = HashSet<Int>()
+                val explicit = AdbPort.candidates(custom = custom, configured = configured, discovered = null)
+                    .filter { it != LEGACY_TCP_PORT }
+
+                fun tryPort(port: Int): Boolean {
+                    if (!tried.add(port)) return mgr.isConnected
                     // See connect() above: false is ambiguous, isConnected is
-                    // not. A throw here is adbd turning us away at the TLS
-                    // handshake - which is what a forgotten pairing looks like.
-                    val accepted = runCatching { mgr.connect(LOOPBACK, discovered) }
-                        .onFailure { Log.w(TAG, "autoConnect: port $discovered refused us - ${it.message}") }
+                    // not. A throw is adbd turning us away at the TLS handshake.
+                    val accepted = runCatching { mgr.connect(LOOPBACK, port) }
+                        .onFailure { Log.w(TAG, "autoConnect: port $port refused us - ${it.message}") }
                         .getOrDefault(false) || mgr.isConnected
                     if (accepted) {
                         lastConnect = ConnectOutcome.CONNECTED
-                        connectedPort = discovered
-                        return@runCatching
+                        connectedPort = port
+                        Log.i(TAG, "autoConnect: connected on $port")
+                        return true
                     }
-                    Log.w(TAG, "autoConnect: mDNS port $discovered did not accept us")
-                    lastConnect = ConnectOutcome.REFUSED
-                } else {
-                    Log.i(TAG, "autoConnect: no mDNS advertisement (Wi-Fi off, Wireless debugging off, or not allowed on this Wi-Fi)")
-                    lastConnect = ConnectOutcome.NOT_FOUND
+                    Log.w(TAG, "autoConnect: port $port did not accept us")
+                    return false
                 }
 
-                Log.i(TAG, "autoConnect: trying fixed port $LEGACY_TCP_PORT")
-                val ok = mgr.connect(LOOPBACK, LEGACY_TCP_PORT)
-                check(ok || mgr.isConnected) {
-                    "no adbd found by mDNS, and nothing listening on $LEGACY_TCP_PORT"
+                for (port in explicit) {
+                    if (tryPort(port)) return@runCatching
                 }
-                lastConnect = ConnectOutcome.CONNECTED
-                connectedPort = LEGACY_TCP_PORT
+
+                val discovered = discoverPort(context, AdbMdns.SERVICE_TYPE_TLS_CONNECT, timeoutMs)
+                if (discovered != null) {
+                    Log.i(TAG, "autoConnect: mDNS found connect port $discovered")
+                } else {
+                    Log.i(TAG, "autoConnect: no mDNS advertisement (Wi-Fi off, Wireless debugging off, or not allowed on this Wi-Fi)")
+                }
+
+                for (port in AdbPort.candidates(discovered, configured, custom)) {
+                    if (tryPort(port)) return@runCatching
+                }
+
+                lastConnect = if (discovered != null || explicit.isNotEmpty()) {
+                    ConnectOutcome.REFUSED
+                } else {
+                    ConnectOutcome.NOT_FOUND
+                }
+                error("no adbd accepted a connection on ${tried.joinToString(", ")}")
             }
         }
 

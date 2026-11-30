@@ -477,6 +477,9 @@ object Setup {
         fun adbConnected(): Boolean
         suspend fun connect()
         fun wirelessDebuggingOn(): Boolean
+        /** A port to try even when Wireless debugging is reported off: one set
+         *  in Settings, or one pinned by Termux / `adb tcpip` / a fork. */
+        fun adbPortAvailable(): Boolean
         fun developerOptionsOn(): Boolean
         fun hasPaired(): Boolean
         fun setupMethod(): String
@@ -504,6 +507,9 @@ object Setup {
             AdbTransport.autoConnect(context, timeoutMs = 4_000)
         }
         override fun wirelessDebuggingOn() = Setup.wirelessDebuggingOn(context)
+        override fun adbPortAvailable() =
+            com.adiraimaji.amcallassistant.adb.AdbPort.custom(context) != 0 ||
+                com.adiraimaji.amcallassistant.recorder.StartWithoutWifi.configuredPort() != null
         override fun developerOptionsOn() = Setup.developerOptionsOn(context)
         override fun hasPaired() = Setup.hasPaired(context)
         override fun setupMethod() = Setup.method(context)
@@ -663,7 +669,9 @@ object Setup {
         // then jumped. With it gone, the auto-advance to the next step is instant.
         // Shizuku supplies the shell session itself: no pairing code, no mDNS,
         // no Wireless debugging, no ADB identity are needed on that route.
-        if (method != METHOD_SHIZUKU && !world.adbConnected() && world.wirelessDebuggingOn()) {
+        if (method != METHOD_SHIZUKU && !world.adbConnected() &&
+            (world.wirelessDebuggingOn() || world.adbPortAvailable())
+        ) {
             world.connect()
         }
 

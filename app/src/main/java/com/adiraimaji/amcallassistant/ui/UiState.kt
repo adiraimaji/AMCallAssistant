@@ -74,6 +74,10 @@ data class UiState(
     val finishFailed: String? = null,
     val busy: Boolean = false,
     val connected: Boolean = false,
+    /** Port of the live ADB connection, 0 when none. */
+    val adbPortConnected: Int = 0,
+    /** Explicit ADB-over-Wi-Fi port from Settings, 0 for Auto. */
+    val adbPort: Int = 0,
     val daemonRunning: Boolean = false,
     /** Which bootstrap the phone was set up with: Setup.METHOD_SHIZUKU or
      *  Setup.METHOD_NATIVE. Blank until the fresh-install choice is made. */

@@ -40,6 +40,11 @@ Yevhen Yemchynskyi. See [Differences from JemRec](#differences-from-jemrec) and
   off so the caller cannot be heard in the room. Your greeting still reaches
   them, their voice is still recorded, and the old volume is put back when the
   message ends. Some phones ignore call-volume changes.
+- **ADB port choice** — Settings → Setup → ADB over Wi-Fi port can be set
+  explicitly or left on Auto. Auto tries that port, `service.adb.tcp.port`, the
+  Wireless debugging port, then 5555 — so an adbd started by Termux or
+  `adb tcpip` is found and pairing is skipped. Only `127.0.0.1` is used. First
+  run offers the same port on its connection cards; Shizuku needs no port.
 - Has a **Calling Machine**: profiles that place calls at a chosen date and
   time, play that profile's greeting when the other end answers, and stay in
   the call for its duration. A call can be set for a number of minutes or

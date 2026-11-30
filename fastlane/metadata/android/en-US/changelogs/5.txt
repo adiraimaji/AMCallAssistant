@@ -1,0 +1,5 @@
+Version 1.4.
+
+- Added an ADB over Wi-Fi port setting. Auto tries an explicit port, service.adb.tcp.port, mDNS and 5555, so Termux or adb tcpip setups connect without a pairing code.
+- Setup tries an already-running adbd even when Wireless debugging is reported off, and shows the live connection and its port in Settings.
+- First-run setup can enter that port too; the ADB rows are hidden when Shizuku is used, since that route needs no port.

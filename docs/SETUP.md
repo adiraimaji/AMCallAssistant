@@ -29,6 +29,16 @@ needs no pairing code and no Wireless debugging. Settings → Setup → Mode of
 operation shows the mode in use and can switch it later; switching runs the new
 mode's setup again and keeps your recordings, permissions and pairing.
 
+On the native route the app finds the connection port by itself. It tries an
+explicit **Settings → Setup → ADB over Wi-Fi port** first, then
+`service.adb.tcp.port` (set by `adb tcpip`, Termux or a fork), then the port
+Wireless debugging advertises, then 5555. If an adbd is already running on a
+nonstandard port and that system property cannot be read, first-run setup
+offers **ADB already running? Enter its port** on its pairing and connection
+cards. Only `127.0.0.1` is used, and a port finds adbd — it does not replace
+pairing if the phone has not trusted AM Call Assistant. Shizuku needs no port,
+so the ADB rows are hidden in that mode.
+
 ## Installing
 
 **Download the APK** from the project's **Releases** page and open it. Android

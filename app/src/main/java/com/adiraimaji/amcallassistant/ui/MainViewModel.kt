@@ -601,6 +601,16 @@ class MainViewModel @JvmOverloads constructor(
 
     fun setSilenceMachineCalls(on: Boolean) = settings.setSilenceMachineCalls(on)
 
+    fun setAdbPort(port: Int) = settings.setAdbPort(port)
+
+    /** A port entered during setup: save it, then try it at once. Auto only
+     *  clears the override - a long reconnect there would burn the timeout
+     *  on a phone the user has not asked to retry. */
+    fun setAdbPortFromSetup(port: Int) {
+        settings.setAdbPort(port)
+        if (port > 0) recorder.reconnect() else recorder.refreshSetup()
+    }
+
     fun setLook(look: Look) = settings.setLook(look)
 
     fun setLightDark(lightDark: LightDark) = settings.setLightDark(lightDark)
